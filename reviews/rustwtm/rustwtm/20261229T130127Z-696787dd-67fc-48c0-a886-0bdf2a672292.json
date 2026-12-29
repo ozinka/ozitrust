@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "id": "696787dd-67fc-48c0-a886-0bdf2a672292",
+  "reviewed_at": "2026-12-29T13:01:27Z",
+  "model": "GPT-6",
+  "previous_id": "c47ca3ed-d251-47a9-9fd2-f6dfea386609",
+  "project": {
+    "repository": "RustWTM/RustWTM",
+    "name": "RustWTM MSI x64",
+    "description": "Диспетчер завдань Windows із моніторингом процесів та керуванням ресурсами.",
+    "category": "system-monitor",
+    "tags": [
+      "windows",
+      "rust",
+      "task manager",
+      "processes",
+      "msi",
+      "x64"
+    ]
+  },
+  "target": {
+    "version": "v0.46.10",
+    "commit": "ca969d19cb1f53842c38c15b9c9980de6813bfa4",
+    "channel": "github-release",
+    "os": "windows",
+    "arch": "x64",
+    "artifact": "RustWTM-0.46.10-x64.msi",
+    "sha256": "ce8c360de077c6bd619059b02132bb49411a190d1ab7fdcbf4c59bb4149b20f2",
+    "provenance": "verified"
+  },
+  "risk": "medium",
+  "coverage": "partial",
+  "recommendation": "insufficient_evidence",
+  "summary": "Статичний аналіз LeanREA не виявив явних ознак шкідливого коду в діях MSI. 20 із 20 файлів збігаються з ZIP x64. Встановлення служби LocalSystem варто відкласти до перевірки її фактичних прав у Windows.",
+  "conditions": [],
+  "changes": "Повторна перевірка того самого SHA-256. Розібрано таблиці MSI, CAB, імпорти й рядки PE та маніфест .NET. Звірено вкладену DLL WiX з NuGet, а файли з ZIP x64. Повторна перевірка OSV не змінила переліку попереджень. Залишається непідтвердженою поведінка на встановленій системі.",
+  "checks": [
+    {
+      "area": "repository",
+      "status": "pass",
+      "result": "У MAINTAINERS.md зазначено OXOGNET OÜ. Переглянуто останні коміти, теги та SECURITY.md. Підтримується останній реліз. Публічних попереджень у GitHub API репозиторію на дату перевірки не знайдено. Тег v0.46.10 відповідає коміту релізу. Пізніші зміни main не включено.",
+      "refs": [
+        "maintainer",
+        "security",
+        "advisories",
+        "commit",
+        "release"
+      ]
+    },
+    {
+      "area": "source",
+      "status": "concern",
+      "result": "Статично переглянуто точки входу GUI та служби, IPC, політики, історію SQLite, конфігурацію AI, Telegram, перевірку оновлень, WiX та інструкції інсталяції. GUI типово перевіряє GitHub. AI вимкнено, ключі захищені DPAPI. Telegram-керування вимагає окремої опції збірки. Служба перевіряє права адміністратора для керування, типово dry_run=true. MSI додає автозапуск служби LocalSystem. Видалення залишає історію та конфігурацію. Таблиці MSI підтверджують системне встановлення в Program Files, зміну PATH, два записи HKLM Software\\RustWTM та ярлик меню «Пуск». ServiceInstall і Wix4ServiceConfig задають автоматичний запуск RustWTM Governor від LocalSystem і перезапуск через 5 секунд після збою. У service.rs передбачено повний контроль SYSTEM і адміністраторів та читання і виконання для Users у каталозі даних. З 7 записів CustomAction шість належать WiX. Сьомий, RustWTMCleanup (3090), запускає wtm-service.exe cleanup під системними правами на кроці 3499 перед RemoveFiles лише при повному видаленні поза оновленням. Код передбачає відновлення плану живлення, зняття блокувань, очищення правил фаєрвола, перенаправлення диспетчера завдань і завдань запуску.",
+      "refs": [
+        "installation",
+        "service",
+        "policy",
+        "ipc",
+        "history",
+        "ai",
+        "telegram",
+        "updates",
+        "defaults",
+        "permissions",
+        "actions",
+        "cleanup",
+        "msi_options"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "status": "concern",
+      "result": "OSV перевірено за версіями з обох lock-файлів. Серед 28 пар NuGet збігів немає. Серед 554 записів crates.io є збіги для 13 пакетів. GHSA для glib дублює RustSec. Перелік включає платформозалежні й опосередковані залежності, зокрема glib та zbus, присутність яких у Windows-збірці не доведено. atomic-polyfill 1.0.3 (RUSTSEC-2023-0089) — попередження про припинення супроводу. chrono 0.4.45 (RUSTSEC-2026-0543) — попередження про припинення супроводу. glib 0.18.5 (GHSA-wrw7-89jp-8q8g, RUSTSEC-2024-0429) — виправлення 0.20.0. heapless 0.7.17 (RUSTSEC-2026-0574, RUSTSEC-2026-0575, RUSTSEC-2026-0576, RUSTSEC-2026-0577, RUSTSEC-2026-0578, RUSTSEC-2026-0579, RUSTSEC-2026-0580, RUSTSEC-2026-0581, RUSTSEC-2026-0582) — виправлення 0.9.4. libsqlite3-sys 0.38.2 (RUSTSEC-2026-0459) — виправлення 0.39.0. proc-macro-error 1.0.4 (RUSTSEC-2024-0370) — попередження про припинення супроводу. rustix 1.1.5 (RUSTSEC-2026-0486) — виправлення 1.1.6. serde_json 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659) — виправлення 1.0.156, 1.0.157. url 2.5.8 (RUSTSEC-2026-0592) — виправлення 2.5.9. zbus 5.19.0 (RUSTSEC-2026-0724) — виправлення 5.19.1, 6.9.0. zbus_names 4.3.5 (RUSTSEC-2026-0371) — попередження про припинення супроводу. zvariant 5.15.1 (RUSTSEC-2026-0370) — попередження про припинення супроводу. zvariant_derive 5.15.1 (RUSTSEC-2026-0372) — попередження про припинення супроводу.",
+      "refs": [
+        "manifest",
+        "lock",
+        "nuget",
+        "hardware",
+        "RUSTSEC-2023-0089",
+        "RUSTSEC-2026-0543",
+        "GHSA-wrw7-89jp-8q8g",
+        "RUSTSEC-2024-0429",
+        "RUSTSEC-2026-0574",
+        "RUSTSEC-2026-0575",
+        "RUSTSEC-2026-0576",
+        "RUSTSEC-2026-0577",
+        "RUSTSEC-2026-0578",
+        "RUSTSEC-2026-0579",
+        "RUSTSEC-2026-0580",
+        "RUSTSEC-2026-0581",
+        "RUSTSEC-2026-0582",
+        "RUSTSEC-2026-0459",
+        "RUSTSEC-2024-0370",
+        "RUSTSEC-2026-0486",
+        "RUSTSEC-2026-0649",
+        "RUSTSEC-2026-0650",
+        "RUSTSEC-2026-0659",
+        "RUSTSEC-2026-0592",
+        "RUSTSEC-2026-0724",
+        "RUSTSEC-2026-0371",
+        "RUSTSEC-2026-0370",
+        "RUSTSEC-2026-0372"
+      ]
+    },
+    {
+      "area": "pipeline",
+      "status": "pass",
+      "result": "CI та Release успішні на тому самому SHA. Тригер push тега. Actions зафіксовано за SHA. Збірка має доступ на читання, Cargo працює з --locked, .NET використовує RestoreLockedMode. Окремі завдання створюють атестацію та публікують файли від github-actions[bot]. Підпис Windows пропущено.",
+      "refs": [
+        "workflow",
+        "packaging",
+        "hardware",
+        "run",
+        "ci",
+        "release"
+      ]
+    },
+    {
+      "area": "artifact",
+      "status": "pass",
+      "result": "Обчислений SHA-256 збігся з .sha256 та digest GitHub API. gh attestation verify 2.108.0 підтвердив підписану атестацію для точних байтів, RustWTM/RustWTM, release.yml, refs/tags/v0.46.10 і повного SHA. У підписаній заяві вказано GitHub-hosted runner і запуск 52426206062. У MSI не знайдено імені потоку DigitalSignature. Authenticode видавця не підтверджено. Повторно перевірено атестацію з виключенням self-hosted runners. 7-Zip показав 34 потоки Compound та один вбудований cab1.cab. Усі 20 файлів із CAB побайтово збігаються з відповідниками в ZIP x64, включно з чотирма EXE і двома DLL. Усі 16 наявних записів MsiFileHash збіглися. Окремий Binary.Wix4UtilCA_X64 збігається з wix-ir/utilca.dll-1 у WixToolset.Util.wixext 5.0.2 з NuGet (SHA-256 DLL 7aacd4c18710e9bc4ff2034895a0a0c8f80f21809fb177d520e93f7688216e6d). Переглянуто імпорти та рядки семи PE через objdump і локальне читання байтів. Служба імпортує WinHTTP, CreateProcessW і TerminateProcess. Рядок api.telegram.org відповідає модулю Telegram. У GUI і CLI присутні адреси AI-провайдерів. Це не доказ фактичних з’єднань. У маніфесті wtm-hardware.exe є 181 запис, зокрема LibreHardwareMonitorLib.dll та HidSharp.dll. У таблицях MSI не знайдено окремої дії завантаження стороннього коду.",
+      "refs": [
+        "checksum",
+        "download",
+        "attestation",
+        "run",
+        "readme",
+        "zip",
+        "wix",
+        "telegram_api",
+        "providers",
+        "actions",
+        "leanrea"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "area": "dependencies",
+      "severity": "medium",
+      "observation": "У Cargo.lock є serde_json 1.0.154. AI-модуль розбирає відповіді провайдера як JSON.",
+      "impact": "Для цієї версії описано ризик аварійного завершення під час розбору зовнішніх даних. Застосовність до конкретної конфігурації функцій не підтверджено.",
+      "mitigation": "Залишити AI та Telegram вимкненими. Перевірити оновлення serde_json до 1.0.157 або новішої версії.",
+      "refs": [
+        "provider",
+        "ai",
+        "RUSTSEC-2026-0650"
+      ]
+    },
+    {
+      "area": "artifact",
+      "severity": "low",
+      "observation": "Завдання sign пропущено, реліз опубліковано без підпису видавця Windows.",
+      "impact": "Windows може показати попередження про невідомого видавця. GitHub підтверджує походження перевірених байтів.",
+      "mitigation": "Не вимикати захист Windows. Звіряти файл і атестацію після кожного оновлення.",
+      "refs": [
+        "run",
+        "readme",
+        "installation"
+      ]
+    },
+    {
+      "area": "source",
+      "severity": "medium",
+      "observation": "MSI запускає службу LocalSystem з автоматичним стартом. Для історії використовується bundled SQLite через libsqlite3-sys 0.38.2.",
+      "impact": "Служба має широкі права. Попередження SQLite стосується відкриття недовірених локальних файлів бази та WAL. Каталог даних обмежено правами доступу, застосовність сценарію не доведено.",
+      "mitigation": "Для моніторингу обрати ZIP. Не підміняти файли історії. Перевірити оновлення libsqlite3-sys до 0.39.0 або новішої версії.",
+      "refs": [
+        "service",
+        "security",
+        "history",
+        "manifest",
+        "RUSTSEC-2026-0459"
+      ]
+    }
+  ],
+  "gaps": [
+    "Статичний огляд обмежений описаним сценарієм. Програму не запускали, мережевий трафік не вимірювали, незалежну збірку не виконували. Збіги OSV за lock-файлом не доводять виконання відповідних функцій.",
+    "Не перевірено фактичні ACL служби та файлів на Windows, поведінку після перезавантаження й видалення, усі гілки машинного коду та реалізації 181 компонента .NET. Збіг із ZIP спільної збірки не є незалежним відтворенням."
+  ],
+  "links": {
+    "input": "https://github.com/RustWTM/RustWTM",
+    "repository": "https://github.com/RustWTM/RustWTM",
+    "commit": "https://github.com/RustWTM/RustWTM/commit/ca969d19cb1f53842c38c15b9c9980de6813bfa4",
+    "release": "https://github.com/RustWTM/RustWTM/releases/tag/v0.46.10",
+    "download": "https://github.com/RustWTM/RustWTM/releases/download/v0.46.10/RustWTM-0.46.10-x64.msi",
+    "checksum": "https://github.com/RustWTM/RustWTM/releases/download/v0.46.10/RustWTM-0.46.10-x64.msi.sha256",
+    "run": "https://github.com/RustWTM/RustWTM/actions/runs/52426206062",
+    "ci": "https://github.com/RustWTM/RustWTM/actions/runs/52423965534",
+    "attestation": "https://github.com/RustWTM/RustWTM/attestations",
+    "advisories": "https://github.com/RustWTM/RustWTM/security/advisories",
+    "maintainer": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/MAINTAINERS.md",
+    "security": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/SECURITY.md#L1-L46",
+    "installation": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/docs/installation.md#L3-L56",
+    "workflow": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/.github/workflows/release.yml",
+    "packaging": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/.github/workflows/release.yml#L282-L339",
+    "manifest": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/Cargo.toml#L20-L45",
+    "lock": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/Cargo.lock",
+    "nuget": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/hardware/Wtm.Hardware/packages.lock.json",
+    "hardware": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/scripts/build-hardware.ps1#L8-L15",
+    "service": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/installer/RustWTM.wxs#L81-L100",
+    "policy": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-policy/src/default_config.toml#L1-L17",
+    "ipc": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/src/ipc_server.rs#L388-L438",
+    "history": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/src/history.rs#L126-L175",
+    "ai": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-ai/src/config.rs#L209-L245",
+    "provider": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-ai/src/provider.rs#L155-L180",
+    "telegram": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/Cargo.toml#L12-L15",
+    "updates": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-core/src/update.rs#L1-L15",
+    "defaults": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-gui/src/app.rs#L1123",
+    "readme": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/README.md#L78-L88",
+    "RUSTSEC-2023-0089": "https://osv.dev/vulnerability/RUSTSEC-2023-0089",
+    "RUSTSEC-2026-0543": "https://osv.dev/vulnerability/RUSTSEC-2026-0543",
+    "GHSA-wrw7-89jp-8q8g": "https://osv.dev/vulnerability/GHSA-wrw7-89jp-8q8g",
+    "RUSTSEC-2024-0429": "https://osv.dev/vulnerability/RUSTSEC-2024-0429",
+    "RUSTSEC-2026-0574": "https://osv.dev/vulnerability/RUSTSEC-2026-0574",
+    "RUSTSEC-2026-0575": "https://osv.dev/vulnerability/RUSTSEC-2026-0575",
+    "RUSTSEC-2026-0576": "https://osv.dev/vulnerability/RUSTSEC-2026-0576",
+    "RUSTSEC-2026-0577": "https://osv.dev/vulnerability/RUSTSEC-2026-0577",
+    "RUSTSEC-2026-0578": "https://osv.dev/vulnerability/RUSTSEC-2026-0578",
+    "RUSTSEC-2026-0579": "https://osv.dev/vulnerability/RUSTSEC-2026-0579",
+    "RUSTSEC-2026-0580": "https://osv.dev/vulnerability/RUSTSEC-2026-0580",
+    "RUSTSEC-2026-0581": "https://osv.dev/vulnerability/RUSTSEC-2026-0581",
+    "RUSTSEC-2026-0582": "https://osv.dev/vulnerability/RUSTSEC-2026-0582",
+    "RUSTSEC-2026-0459": "https://osv.dev/vulnerability/RUSTSEC-2026-0459",
+    "RUSTSEC-2024-0370": "https://osv.dev/vulnerability/RUSTSEC-2024-0370",
+    "RUSTSEC-2026-0486": "https://osv.dev/vulnerability/RUSTSEC-2026-0486",
+    "RUSTSEC-2026-0649": "https://osv.dev/vulnerability/RUSTSEC-2026-0649",
+    "RUSTSEC-2026-0650": "https://osv.dev/vulnerability/RUSTSEC-2026-0650",
+    "RUSTSEC-2026-0659": "https://osv.dev/vulnerability/RUSTSEC-2026-0659",
+    "RUSTSEC-2026-0592": "https://osv.dev/vulnerability/RUSTSEC-2026-0592",
+    "RUSTSEC-2026-0724": "https://osv.dev/vulnerability/RUSTSEC-2026-0724",
+    "RUSTSEC-2026-0371": "https://osv.dev/vulnerability/RUSTSEC-2026-0371",
+    "RUSTSEC-2026-0370": "https://osv.dev/vulnerability/RUSTSEC-2026-0370",
+    "RUSTSEC-2026-0372": "https://osv.dev/vulnerability/RUSTSEC-2026-0372",
+    "zip": "https://github.com/RustWTM/RustWTM/releases/download/v0.46.10/rustwtm-x86_64-pc-windows-msvc.zip",
+    "wix": "https://www.nuget.org/packages/WixToolset.Util.wixext/5.0.2",
+    "cleanup": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/src/service.rs#L294-L326",
+    "permissions": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/src/service.rs#L39-L76",
+    "actions": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/installer/RustWTM.wxs#L113-L166",
+    "telegram_api": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/src/telegram.rs#L75-L85",
+    "providers": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-ai/src/config.rs#L103-L120",
+    "leanrea": "https://github.com/aicodeking/leanrea/blob/09ba4aa0217f82cd880f855a60b877f59f39b22b/leanrea/SKILL.md",
+    "msi_options": "https://learn.microsoft.com/en-us/windows/win32/msi/custom-action-in-script-execution-options"
+  }
+}

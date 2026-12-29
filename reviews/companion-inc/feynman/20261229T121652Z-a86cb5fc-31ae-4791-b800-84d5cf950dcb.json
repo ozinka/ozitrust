@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "id": "a86cb5fc-31ae-4791-b800-84d5cf950dcb",
+  "reviewed_at": "2026-12-29T12:16:52Z",
+  "model": "GPT-6",
+  "previous_id": null,
+  "project": {
+    "repository": "Companion-Inc/feynman",
+    "name": "Feynman CLI",
+    "description": "AI-агент для пошуку наукових праць, аналізу публікацій і дослідницьких завдань.",
+    "category": "cli",
+    "tags": [
+      "research",
+      "ai",
+      "feynman",
+      "node",
+      "npm"
+    ]
+  },
+  "target": {
+    "version": "v0.5.92",
+    "commit": "3e3d6e558b3533ad91785dcd4b45514f71435c7b",
+    "channel": "source",
+    "os": null,
+    "arch": null,
+    "artifact": null,
+    "sha256": null,
+    "provenance": "na"
+  },
+  "risk": "medium",
+  "coverage": "partial",
+  "recommendation": "insufficient_evidence",
+  "summary": "Відкладіть встановлення до перевірки конкретного пакета. CLI працює з оболонкою й телеметрією. У двох транзитивних залежностях є дев’ять відомих попереджень.",
+  "conditions": [],
+  "changes": null,
+  "checks": [
+    {
+      "area": "repository",
+      "status": "pass",
+      "result": "GitHub перенаправляє стару адресу до Companion-Inc/feynman. Тег v0.5.92 відповідає коміту Advait Paliwal від 28.12.2026 з перевіреним GitHub підписом. Реліз опублікував github-actions[bot]. На дату огляду API публічних попереджень репозиторію повернув порожній список.",
+      "refs": [
+        "input",
+        "repository",
+        "commit",
+        "release",
+        "advisories"
+      ]
+    },
+    {
+      "area": "source",
+      "status": "concern",
+      "result": "Оглянуто запуск через src/index.ts, перевірку версії Node, конфігурацію PostHog, використання Bash, auth.json і документацію з оновлення та видалення. CLI може виконувати команди. Видалення програми та даних сесій — окремі дії.",
+      "refs": [
+        "entry",
+        "runtime",
+        "telemetry",
+        "installation",
+        "manifest"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "status": "concern",
+      "result": "Порівняно package.json і package-lock.json. Для 411 записів залежностей (382 назви) виконано запити OSV і npm за зафіксованими версіями. Дев’ять збігів через pi-web-access 0.49.0. У lock-файлі позначено інсталяційні скрипти esbuild, fsevents і protobufjs.",
+      "refs": [
+        "lock",
+        "manifest",
+        "exceptions",
+        "osv"
+      ]
+    },
+    {
+      "area": "pipeline",
+      "status": "pass",
+      "result": "Запуск Publish and Release з події push до main успішний на тому самому SHA. Основні GitHub Actions закріплені за SHA. Workflow розділяє збірку, публікацію npm з --provenance та створення GitHub Release. Це спостереження за конфігурацією й статусом запуску.",
+      "refs": [
+        "workflow",
+        "run",
+        "release"
+      ]
+    },
+    {
+      "area": "artifact",
+      "status": "unknown",
+      "result": "Реліз містить п’ять архівів і SHA256SUMS. Unix-інсталятор порівнює хеш з файлом того самого релізу. Підпис і атестацію конкретного пакета незалежно не перевірено.",
+      "refs": [
+        "release",
+        "installer",
+        "npm"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "area": "dependencies",
+      "severity": "medium",
+      "observation": "css-what 6.2.2 (3 GHSA) і domutils 3.2.2 (6 GHSA) внесені до винятків npm-аудиту. Для domutils GHSA-42h4-gpjh-8xhf і GHSA-67qx-9g9r-35qr мають рівень high.",
+      "impact": "Обробка складних зовнішніх документів може виснажити ресурси або перервати роботу обробника. Серйозність для самого CLI попередня, застосовність не підтверджена.",
+      "mitigation": "Перевірити оновлений ланцюг залежностей з css-what від 8.1.0 і domutils від 4.1.0.",
+      "refs": [
+        "exceptions",
+        "lock",
+        "GHSA-4x64-245j-54h4",
+        "GHSA-2xp8-p559-r942",
+        "GHSA-9j36-46c5-8qff",
+        "GHSA-42h4-gpjh-8xhf",
+        "GHSA-qx47-vpjg-465w",
+        "GHSA-f3vc-4w2g-4762",
+        "GHSA-5pwf-qwq7-cwxj",
+        "GHSA-pvqx-4ghw-x6gp",
+        "GHSA-67qx-9g9r-35qr"
+      ]
+    },
+    {
+      "area": "source",
+      "severity": "low",
+      "observation": "PostHog типово активний. Заявлені поля включають назви інструментів, моделі, лічильники токенів і помилки.",
+      "impact": "Метадані використання передаються зовнішньому сервісу.",
+      "mitigation": "Перед запуском установіть FEYNMAN_TELEMETRY=off. Це не вимикає запити до провайдера моделі.",
+      "refs": [
+        "telemetry"
+      ]
+    }
+  ],
+  "gaps": [
+    "Платформу й канал не вказано. П’ять архівів і npm-пакет не завантажувалися. Для обраної цілі потрібні хеш і перевірка походження.",
+    "Статичний огляд вибірковий. Не перевірено всі розширення, мережеві потоки, дозволи під час виконання, повні логи CI та історію зміни власників.",
+    "Не встановлено, чи досяжні проблемні функції в робочому сценарії. Потрібна перевірка фактичного дерева залежностей вибраного пакета."
+  ],
+  "links": {
+    "input": "https://github.com/advaitpaliwal/feynman",
+    "repository": "https://github.com/Companion-Inc/feynman",
+    "commit": "https://github.com/Companion-Inc/feynman/commit/3e3d6e558b3533ad91785dcd4b45514f71435c7b",
+    "release": "https://github.com/Companion-Inc/feynman/releases/tag/v0.5.92",
+    "run": "https://github.com/Companion-Inc/feynman/actions/runs/52315834906",
+    "workflow": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/.github/workflows/publish.yml",
+    "advisories": "https://github.com/Companion-Inc/feynman/security/advisories",
+    "installation": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/website/src/content/docs/getting-started/installation.md",
+    "manifest": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/package.json",
+    "lock": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/package-lock.json",
+    "exceptions": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/scripts/npm-audit.mjs#L9-L41",
+    "telemetry": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/src/telemetry/posthog.ts#L11-L114",
+    "entry": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/src/index.ts#L1-L22",
+    "runtime": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/src/pi/runtime.ts#L9-L11",
+    "installer": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/scripts/install/install.sh#L285-L313",
+    "osv": "https://osv.dev/",
+    "npm": "https://www.npmjs.com/package/@companion-ai/feynman/v/0.5.92",
+    "GHSA-4x64-245j-54h4": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+    "GHSA-2xp8-p559-r942": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+    "GHSA-9j36-46c5-8qff": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+    "GHSA-42h4-gpjh-8xhf": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+    "GHSA-qx47-vpjg-465w": "https://github.com/advisories/GHSA-qx47-vpjg-465w",
+    "GHSA-f3vc-4w2g-4762": "https://github.com/advisories/GHSA-f3vc-4w2g-4762",
+    "GHSA-5pwf-qwq7-cwxj": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj",
+    "GHSA-pvqx-4ghw-x6gp": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp",
+    "GHSA-67qx-9g9r-35qr": "https://github.com/advisories/GHSA-67qx-9g9r-35qr"
+  }
+}

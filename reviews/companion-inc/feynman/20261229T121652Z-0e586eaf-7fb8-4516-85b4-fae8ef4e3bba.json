@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "0e586eaf-7fb8-4516-85b4-fae8ef4e3bba",
+  "reviewed_at": "2026-12-29T12:16:52Z",
+  "model": "GPT-6",
+  "previous_id": null,
+  "project": {
+    "repository": "Companion-Inc/feynman",
+    "name": "Feynman Skills",
+    "description": "Інструкції для роботи з публікаціями, пошуку сесій та експериментів у Docker.",
+    "category": "agent-skills",
+    "tags": [
+      "research",
+      "ai",
+      "feynman",
+      "codex",
+      "opencode",
+      "markdown"
+    ]
+  },
+  "target": {
+    "version": "v0.5.92",
+    "commit": "3e3d6e558b3533ad91785dcd4b45514f71435c7b",
+    "channel": "repository",
+    "os": null,
+    "arch": null,
+    "artifact": null,
+    "sha256": null,
+    "provenance": "na",
+    "scope": "Ручне використання тексту skills/{eli5,session-search,docker}/SKILL.md з Git. Без автоматичного встановлення та виконання команд."
+  },
+  "risk": "medium",
+  "coverage": "complete",
+  "recommendation": "conditional",
+  "summary": "Можна взяти за основу три переглянуті інструкції з цього коміту. Не надавайте агенту автоматичного доступу до історії сесій, оболонки чи Docker.",
+  "conditions": [
+    "Скопіюйте лише потрібний текст із зафіксованого коміту в окремий проєкт. Пропустіть глобальний інсталятор.",
+    "Вимагайте підтвердження команд, читання історії та мережевих запитів. Використовуйте окрему робочу папку без секретів."
+  ],
+  "changes": null,
+  "checks": [
+    {
+      "area": "repository",
+      "status": "pass",
+      "result": "GitHub перенаправляє стару адресу до Companion-Inc/feynman. Тег v0.5.92 відповідає коміту Advait Paliwal від 28.12.2026 з перевіреним GitHub підписом. Реліз опублікував github-actions[bot]. На дату огляду API публічних попереджень репозиторію повернув порожній список.",
+      "refs": [
+        "input",
+        "repository",
+        "commit",
+        "release",
+        "advisories"
+      ]
+    },
+    {
+      "area": "source",
+      "status": "concern",
+      "result": "Прочитано три SKILL.md. ELI5 пропонує звернення через feynman alpha, Session Search читає локальні JSONL, Docker описує запуск дослідницького коду. Окремо оглянуто альтернативний Unix-інсталятор.",
+      "refs": [
+        "eli5",
+        "sessions",
+        "docker",
+        "installer"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "status": "na",
+      "result": "Для ручного читання Markdown немає пакетних залежностей. Команди з прикладів потребують окремих програм і пакетів.",
+      "refs": [
+        "docker",
+        "eli5"
+      ]
+    },
+    {
+      "area": "pipeline",
+      "status": "pass",
+      "result": "Запуск Publish and Release з події push до main успішний на тому самому SHA. Вибрані Markdown-файли читаються прямо з коміту без стадії збірки.",
+      "refs": [
+        "run",
+        "workflow",
+        "commit"
+      ]
+    },
+    {
+      "area": "artifact",
+      "status": "na",
+      "result": "Для тексту з Git окремий дистрибутив не потрібен.",
+      "refs": [
+        "eli5",
+        "sessions",
+        "docker"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "area": "source",
+      "severity": "medium",
+      "observation": "Приклади Docker монтують поточну папку з правом запису. Мережа типово доступна. Session Search пропонує пошук по попередніх сесіях.",
+      "impact": "При виконанні команд сторонній код може змінювати робочі файли, а історія інших проєктів може потрапити до контексту агента.",
+      "mitigation": "Обмежте доступ окремою папкою й вибраними сесіями. Не запускайте приклади автоматично.",
+      "refs": [
+        "docker",
+        "sessions"
+      ]
+    },
+    {
+      "area": "source",
+      "severity": "medium",
+      "observation": "Альтернативний install-skills.sh розпаковує архів без звірки SHA-256 і видаляє цільову папку перед копіюванням. Її можна задати через --dir.",
+      "impact": "Якщо вказати наявний спільний каталог, можна втратити сторонні файли. Типовий шлях має окрему підпапку feynman.",
+      "mitigation": "Копіюйте потрібні файли вручну. Не вказуйте каталог з іншими даними.",
+      "refs": [
+        "installer",
+        "destination"
+      ]
+    }
+  ],
+  "gaps": [
+    "Висновок обмежений трьома вказаними Markdown-файлами. Інші 13 навичок, промпти, зовнішні інструменти та повна інсталяція потребують окремої перевірки."
+  ],
+  "links": {
+    "input": "https://github.com/advaitpaliwal/feynman",
+    "repository": "https://github.com/Companion-Inc/feynman",
+    "commit": "https://github.com/Companion-Inc/feynman/commit/3e3d6e558b3533ad91785dcd4b45514f71435c7b",
+    "release": "https://github.com/Companion-Inc/feynman/releases/tag/v0.5.92",
+    "run": "https://github.com/Companion-Inc/feynman/actions/runs/52315834906",
+    "workflow": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/.github/workflows/publish.yml",
+    "advisories": "https://github.com/Companion-Inc/feynman/security/advisories",
+    "installation": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/website/src/content/docs/getting-started/installation.md",
+    "eli5": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/skills/eli5/SKILL.md",
+    "sessions": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/skills/session-search/SKILL.md#L8-L15",
+    "docker": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/skills/docker/SKILL.md#L23-L84",
+    "installer": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/scripts/install/install-skills.sh#L154-L207",
+    "destination": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/scripts/install/install-skills.sh#L96-L140"
+  }
+}

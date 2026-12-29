@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OziTrust · Каталог проєктів</title>
+<style>{{style.css}}</style>
+<header><div class="wrap bar">
+<a class="brand" href="#catalog"><svg width="33" height="36" viewBox="0 0 34 38" fill="none" stroke="#57e4c2" stroke-width="3" stroke-linejoin="round"><path d="M17 2 31 8v10q0 11-14 18Q3 29 3 18V8Z"/><path d="m10 18 5 5 10-11"/></svg>OziTrust</a>
+<nav><a href="#catalog" id="home">Каталог</a><a href="#guide" id="help">Методика</a></nav>
+</div></header>
+<main class="wrap">
+<section id="catalog">
+<div class="line"><h1>Каталог проєктів</h1><span id="total"></span></div>
+<div id="stats"></div>
+<form id="filters">
+<div class="tools">
+<label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" aria-label="Пошук" placeholder="Назва, репозиторій або тег…" name="q"></label>
+<button type="button" id="toggle" aria-expanded="false" aria-controls="extra"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5m5 0h10M2 17h11m5 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Фільтри<span id="count"></span></button>
+<select name="sort" aria-label="Сортування"><option value="">Спочатку нові</option><option value="old">Спочатку давні</option><option value="name">За назвою</option></select>
+</div>
+<div id="extra" hidden></div>
+<div class="line" id="active" hidden><span id="found" role="status"></span><button type="reset">Скинути все</button></div>
+</form>
+<div class="panel">
+<div class="row heading"><span>Проєкт</span><span>Версій</span><span>Перевірок</span><span>Платформи й цілі</span><span>Остання перевірка</span></div>
+<div id="results"></div>
+<div id="empty">
+<svg width="144" height="106" viewBox="0 0 144 106" fill="none" stroke-linejoin="round" stroke-width="2">
+<ellipse cx="70" cy="93" rx="55" ry="5" fill="#e1e9f1"/>
+<path stroke="#87a6c0" fill="#d5e4f1" d="M23 80 17 26Q17 22 22 22H51L62 32H112V81Z"/>
+<g transform="rotate(-8 69 44)"><rect x="37" y="12" width="62" height="64" rx="5" fill="white" stroke="#89a4bf"/><path d="M48 25h27M48 34h40" stroke="#b3c9dd" stroke-width="4"/></g>
+<path d="M24 89 33 46Q34 42 39 42H120L110 89Z" fill="#eef6fc" stroke="#779bb9"/>
+<path d="m98 48 23 9v12q0 16-23 27Q75 85 75 69V57Z" stroke="#087e71" fill="#93ead6"/>
+<path d="m88 70 7 7 14-16" stroke="#08665d" stroke-width="4"/>
+<path d="M119 14v14m-7-7h14M9 49v10m-5-5h10" stroke="#43b49e"/></svg>
+<h2 id="emptyTitle">Каталог поки порожній</h2>
+<p id="hint">Надішліть посилання на GitHub або новину в чат OziTrust.<br>Після першої перевірки тут з’явиться звіт.</p>
+</div></div>
+</section>
+<article id="project" hidden></article>
+<article id="detail" hidden></article>
+<article id="guide" hidden>
+<a href="#catalog">← До каталогу</a><h1>Методика перевірки</h1>
+<div class="panel prose">
+<h2>Що перевіряємо</h2>
+<p>Для конкретного коміту досліджуємо історію проєкту, поведінку коду, залежності та процес випуску. Для вибраного файла окремо перевіряємо SHA-256 і докази зв’язку зі збіркою.</p>
+<p>Для інструкцій, шаблонів і скриптів, які використовують прямо з репозиторію, оцінюємо конкретні шляхи на зафіксованому коміті, доступ до даних і дії під час використання. Окремий бінарник для такої перевірки не потрібен.</p>
+<h2>Як читати рекомендації</h2>
+<p><b>Можна використовувати</b> — низький ризик, повна перевірка та підтверджене походження файла, якщо він потрібен.</p>
+<p><b>З обмеженнями</b> — перед використанням потрібно виконати умови зі звіту.</p>
+<p><b>Відкласти рішення</b> — відкладіть використання до отримання доказів. Ця оцінка також стосується перевірок лише коду, коли потрібен окремий файл.</p>
+<p><b>Уникати</b> — виявлено суттєвий ризик або невідповідність файла.</p>
+<p>Висновок стосується лише вказаної версії та цілі на дату перевірки. Він не гарантує безпеки наступних релізів.</p>
+</div></article>
+<noscript>Для перегляду каталогу увімкніть JavaScript.</noscript>
+</main>
+<script type="application/json" id="data">{{records}}</script>
+<script>{{app.js}}</script>
+</html>

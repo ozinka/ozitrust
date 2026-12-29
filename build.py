@@ -1,0 +1,115 @@
+"""Build the offline OziTrust catalog with Python 3.10+."""
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+from uuid import UUID
+
+ROOT = Path(__file__).resolve().parent
+AREAS = {'repository', 'source', 'dependencies', 'pipeline', 'artifact'}
+
+
+def require(ok, field):
+    if not ok:
+        raise ValueError(f'Invalid {field}')
+
+
+def strings(values):
+    return isinstance(values, list) and all(isinstance(s, str) for s in values)
+
+
+def validate(r):
+    require(r['schema_version'] == 1, 'schema_version')
+    require(str(UUID(r['id'])) == r['id'], 'id')
+    datetime.strptime(r['reviewed_at'], '%Y-%m-%dT%H:%M:%SZ')
+    p, t = r['project'], r['target']
+    require(re.fullmatch(r'[\w.-]+/[\w.-]+', p['repository']), 'repository')
+    require(strings([p['name'], p['description'], p['category'], r['model'], r['summary']]), 'metadata')
+    require(strings(p['tags']) and strings(r['gaps']) and strings(r['conditions']), 'lists')
+    for key in ('version', 'commit', 'channel', 'os', 'arch', 'artifact', 'sha256'):
+        require(t[key] is None or isinstance(t[key], str), key)
+    for key in ('changes', 'previous_id'):
+        require(r[key] is None or isinstance(r[key], str), key)
+    if t['sha256'] is not None:
+        require(re.fullmatch('[a-f0-9]{64}', t['sha256']), 'sha256')
+    require(t['provenance'] in ('verified', 'unverified', 'mismatch', 'na'), 'provenance')
+    require(r['coverage'] in ('complete', 'partial'), 'coverage')
+    require(r['risk'] in ('low', 'medium', 'high', 'unknown'), 'risk')
+    for url in r['links'].values():
+        u = urlsplit(url)
+        require(u.scheme in ('http', 'https') and u.hostname and not u.username, 'URL')
+    require(sorted(c['area'] for c in r['checks']) == sorted(AREAS), 'checks')
+    for c in r['checks']:
+        require(c['status'] in ('pass', 'unknown', 'concern', 'na') and isinstance(c['result'], str), 'check')
+    for f in r['findings']:
+        require(f['area'] in AREAS and f['severity'] in ('low', 'medium', 'high') and f['refs'], 'finding')
+        require(strings([f['observation'], f['impact'], f['mitigation']]), 'finding details')
+    binaries = r.get('binaries', [])
+    require(isinstance(binaries, list), 'binaries')
+    for binary in binaries:
+        require(strings([binary['path'], binary['sha256'], binary['result']])
+                and re.fullmatch('[a-f0-9]{64}', binary['sha256']), 'binary')
+    for item in r['checks'] + r['findings'] + binaries:
+        require(strings(item['refs']) and set(item['refs']) <= r['links'].keys(), 'refs')
+    rec = r['recommendation']
+    require(rec in ('avoid', 'insufficient_evidence', 'conditional', 'install'), 'recommendation')
+    if r['risk'] == 'high' or t['provenance'] == 'mismatch':
+        require(rec == 'avoid', 'risk decision')
+    direct = t['channel'] == 'repository'
+    if direct:
+        require(t['artifact'] is None and t['sha256'] is None and t['provenance'] == 'na'
+                and isinstance(t.get('scope'), str) and t['scope'].strip()
+                and re.fullmatch('[a-f0-9]{40}', t['commit'] or ''), 'repository scope')
+        require(all(c['status'] == 'na' for c in r['checks'] if c['area'] == 'artifact'),
+                'repository artifact')
+    if rec in ('install', 'conditional'):
+        evidence = {c['area']: c['status'] for c in r['checks']}
+        if direct:
+            require(all(evidence[k] in ('pass', 'concern') for k in ('repository', 'source')),
+                    'repository evidence')
+        else:
+            require(t['channel'] != 'source' and t['artifact'] and t['sha256'] and t['commit']
+                    and t['provenance'] == 'verified' and evidence['artifact'] == 'pass',
+                    'artifact evidence')
+        require(r['coverage'] == 'complete' and r['risk'] != 'unknown'
+                and all(c['status'] != 'unknown' for c in r['checks']), 'installation evidence')
+        require(bool(r['conditions']) if rec == 'conditional' else
+                r['risk'] == 'low' and not r['conditions'], 'conditions')
+
+
+def build(root=ROOT):
+    descriptions = root / 'projects.json'
+    summaries = json.loads(descriptions.read_text(encoding='utf8')) if descriptions.exists() else {}
+    require(isinstance(summaries, dict) and all(isinstance(v, str) and v.strip()
+            for v in summaries.values()), 'project descriptions')
+    records = {}
+    for path in sorted((root / 'reviews').rglob('*.json')):
+        try:
+            r = json.loads(path.read_text(encoding='utf8'))
+            validate(r)
+            require(r['id'] not in records, 'duplicate id')
+            records[r['id']] = r
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            raise SystemExit(f'{path}: {error}') from error
+    rows = sorted(records.values(), key=lambda r: r['reviewed_at'], reverse=True)
+    for r in rows:
+        project = r['project']
+        key = project['repository'].lower()
+        project['overview'] = summaries.setdefault(key, project['description'])
+        if r['previous_id']:
+            prev = records.get(r['previous_id'])
+            require(prev and prev['project']['repository'] == r['project']['repository']
+                    and prev['reviewed_at'] < r['reviewed_at'], f"previous_id in {r['id']}")
+    html = (ROOT / 'portal/index.html').read_text(encoding='utf8')
+    for filename in ('style.css', 'app.js'):
+        html = html.replace('{{' + filename + '}}', (ROOT / 'portal' / filename).read_text(encoding='utf8'))
+    data = json.dumps(rows, ensure_ascii=False, allow_nan=False).replace('<', r'\u003c')
+    out = root / 'site/index.html'
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(html.replace('{{records}}', data), encoding='utf8')
+    print(f'{out} ({len(rows)} reviews)')
+
+
+if __name__ == '__main__':
+    build()

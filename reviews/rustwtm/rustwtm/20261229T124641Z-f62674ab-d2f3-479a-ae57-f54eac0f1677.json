@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "id": "f62674ab-d2f3-479a-ae57-f54eac0f1677",
+  "reviewed_at": "2026-12-29T12:46:41Z",
+  "model": "GPT-6",
+  "previous_id": null,
+  "project": {
+    "repository": "RustWTM/RustWTM",
+    "name": "RustWTM ZIP x64",
+    "description": "Диспетчер завдань Windows із моніторингом процесів та керуванням ресурсами.",
+    "category": "system-monitor",
+    "tags": [
+      "windows",
+      "rust",
+      "task manager",
+      "processes",
+      "zip",
+      "x64"
+    ]
+  },
+  "target": {
+    "version": "v0.46.10",
+    "commit": "ca969d19cb1f53842c38c15b9c9980de6813bfa4",
+    "channel": "github-release",
+    "os": "windows",
+    "arch": "x64",
+    "artifact": "rustwtm-x86_64-pc-windows-msvc.zip",
+    "sha256": "1281e55d976683e8e022d4a97cda14cd5e041104b5db04fc19407edfb6c4fe27",
+    "provenance": "verified"
+  },
+  "risk": "medium",
+  "coverage": "complete",
+  "recommendation": "conditional",
+  "summary": "Для локального спостереження за процесами можна використати портативний режим під звичайним обліковим записом без встановлення служби.",
+  "conditions": [
+    "Звірте SHA-256. Розпакуйте архів в окрему папку та відкривайте лише rustwtm.exe без підвищення прав на ПК без встановленої служби RustWTM.",
+    "Не запускайте install.ps1. Залиште AI, Telegram, заміну диспетчера завдань і керування процесами вимкненими. Не встановлюйте додаткові драйвери."
+  ],
+  "changes": null,
+  "checks": [
+    {
+      "area": "repository",
+      "status": "pass",
+      "result": "У MAINTAINERS.md зазначено OXOGNET OÜ. Переглянуто останні коміти, теги та SECURITY.md. Підтримується останній реліз. Публічних попереджень у GitHub API репозиторію на дату перевірки не знайдено. Тег v0.46.10 відповідає коміту релізу. Пізніші зміни main не включено.",
+      "refs": [
+        "maintainer",
+        "security",
+        "advisories",
+        "commit",
+        "release"
+      ]
+    },
+    {
+      "area": "source",
+      "status": "concern",
+      "result": "Статично переглянуто точки входу GUI та служби, IPC, політики, історію SQLite, конфігурацію AI, Telegram, перевірку оновлень, WiX та інструкції інсталяції. GUI типово перевіряє GitHub. AI вимкнено, ключі захищені DPAPI. Telegram-керування вимагає окремої опції збірки. Служба перевіряє права адміністратора для керування, типово dry_run=true. Для запуску rustwtm.exe з ZIP реєстрація служби не потрібна. Скрипт install.ps1 не входить у рекомендований сценарій.",
+      "refs": [
+        "installation",
+        "service",
+        "policy",
+        "ipc",
+        "history",
+        "ai",
+        "telegram",
+        "updates",
+        "defaults"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "status": "concern",
+      "result": "OSV перевірено за версіями з обох lock-файлів. Серед 28 пар NuGet збігів немає. Серед 554 записів crates.io є збіги для 13 пакетів. GHSA для glib дублює RustSec. Перелік включає платформозалежні й опосередковані залежності, зокрема glib та zbus, присутність яких у Windows-збірці не доведено. atomic-polyfill 1.0.3 (RUSTSEC-2023-0089) — попередження про припинення супроводу. chrono 0.4.45 (RUSTSEC-2026-0543) — попередження про припинення супроводу. glib 0.18.5 (GHSA-wrw7-89jp-8q8g, RUSTSEC-2024-0429) — виправлення 0.20.0. heapless 0.7.17 (RUSTSEC-2026-0574, RUSTSEC-2026-0575, RUSTSEC-2026-0576, RUSTSEC-2026-0577, RUSTSEC-2026-0578, RUSTSEC-2026-0579, RUSTSEC-2026-0580, RUSTSEC-2026-0581, RUSTSEC-2026-0582) — виправлення 0.9.4. libsqlite3-sys 0.38.2 (RUSTSEC-2026-0459) — виправлення 0.39.0. proc-macro-error 1.0.4 (RUSTSEC-2024-0370) — попередження про припинення супроводу. rustix 1.1.5 (RUSTSEC-2026-0486) — виправлення 1.1.6. serde_json 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659) — виправлення 1.0.156, 1.0.157. url 2.5.8 (RUSTSEC-2026-0592) — виправлення 2.5.9. zbus 5.19.0 (RUSTSEC-2026-0724) — виправлення 5.19.1, 6.9.0. zbus_names 4.3.5 (RUSTSEC-2026-0371) — попередження про припинення супроводу. zvariant 5.15.1 (RUSTSEC-2026-0370) — попередження про припинення супроводу. zvariant_derive 5.15.1 (RUSTSEC-2026-0372) — попередження про припинення супроводу.",
+      "refs": [
+        "manifest",
+        "lock",
+        "nuget",
+        "hardware",
+        "RUSTSEC-2023-0089",
+        "RUSTSEC-2026-0543",
+        "GHSA-wrw7-89jp-8q8g",
+        "RUSTSEC-2024-0429",
+        "RUSTSEC-2026-0574",
+        "RUSTSEC-2026-0575",
+        "RUSTSEC-2026-0576",
+        "RUSTSEC-2026-0577",
+        "RUSTSEC-2026-0578",
+        "RUSTSEC-2026-0579",
+        "RUSTSEC-2026-0580",
+        "RUSTSEC-2026-0581",
+        "RUSTSEC-2026-0582",
+        "RUSTSEC-2026-0459",
+        "RUSTSEC-2024-0370",
+        "RUSTSEC-2026-0486",
+        "RUSTSEC-2026-0649",
+        "RUSTSEC-2026-0650",
+        "RUSTSEC-2026-0659",
+        "RUSTSEC-2026-0592",
+        "RUSTSEC-2026-0724",
+        "RUSTSEC-2026-0371",
+        "RUSTSEC-2026-0370",
+        "RUSTSEC-2026-0372"
+      ]
+    },
+    {
+      "area": "pipeline",
+      "status": "pass",
+      "result": "CI та Release успішні на тому самому SHA. Тригер push тега. Actions зафіксовано за SHA. Збірка має доступ на читання, Cargo працює з --locked, .NET використовує RestoreLockedMode. Окремі завдання створюють атестацію та публікують файли від github-actions[bot]. Підпис Windows пропущено.",
+      "refs": [
+        "workflow",
+        "packaging",
+        "hardware",
+        "run",
+        "ci",
+        "release"
+      ]
+    },
+    {
+      "area": "artifact",
+      "status": "pass",
+      "result": "Обчислений SHA-256 збігся з .sha256 та digest GitHub API. gh attestation verify 2.108.0 підтвердив підписану атестацію для точних байтів, RustWTM/RustWTM, release.yml, refs/tags/v0.46.10 і повного SHA. У підписаній заяві вказано GitHub-hosted runner і запуск 52426206062. У всіх чотирьох EXE архіву таблиці сертифікатів PE порожні. Authenticode видавця не підтверджено.",
+      "refs": [
+        "checksum",
+        "download",
+        "attestation",
+        "run",
+        "readme"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "area": "dependencies",
+      "severity": "medium",
+      "observation": "У Cargo.lock є serde_json 1.0.154. AI-модуль розбирає відповіді провайдера як JSON.",
+      "impact": "Для цієї версії описано ризик аварійного завершення під час розбору зовнішніх даних. Застосовність до конкретної конфігурації функцій не підтверджено.",
+      "mitigation": "Залишити AI та Telegram вимкненими. Перевірити оновлення serde_json до 1.0.157 або новішої версії.",
+      "refs": [
+        "provider",
+        "ai",
+        "RUSTSEC-2026-0650"
+      ]
+    },
+    {
+      "area": "artifact",
+      "severity": "low",
+      "observation": "Завдання sign пропущено, реліз опубліковано без підпису видавця Windows.",
+      "impact": "Windows може показати попередження про невідомого видавця. GitHub підтверджує походження перевірених байтів.",
+      "mitigation": "Не вимикати захист Windows. Звіряти файл і атестацію після кожного оновлення.",
+      "refs": [
+        "run",
+        "readme",
+        "installation"
+      ]
+    }
+  ],
+  "gaps": [
+    "Статичний огляд обмежений описаним сценарієм. Програму не запускали, мережевий трафік не вимірювали, незалежну збірку не виконували. Збіги OSV за lock-файлом не доводять виконання відповідних функцій."
+  ],
+  "links": {
+    "input": "https://github.com/RustWTM/RustWTM",
+    "repository": "https://github.com/RustWTM/RustWTM",
+    "commit": "https://github.com/RustWTM/RustWTM/commit/ca969d19cb1f53842c38c15b9c9980de6813bfa4",
+    "release": "https://github.com/RustWTM/RustWTM/releases/tag/v0.46.10",
+    "download": "https://github.com/RustWTM/RustWTM/releases/download/v0.46.10/rustwtm-x86_64-pc-windows-msvc.zip",
+    "checksum": "https://github.com/RustWTM/RustWTM/releases/download/v0.46.10/rustwtm-x86_64-pc-windows-msvc.zip.sha256",
+    "run": "https://github.com/RustWTM/RustWTM/actions/runs/52426206062",
+    "ci": "https://github.com/RustWTM/RustWTM/actions/runs/52423965534",
+    "attestation": "https://github.com/RustWTM/RustWTM/attestations",
+    "advisories": "https://github.com/RustWTM/RustWTM/security/advisories",
+    "maintainer": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/MAINTAINERS.md",
+    "security": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/SECURITY.md#L1-L46",
+    "installation": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/docs/installation.md#L3-L56",
+    "workflow": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/.github/workflows/release.yml",
+    "packaging": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/.github/workflows/release.yml#L282-L339",
+    "manifest": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/Cargo.toml#L20-L45",
+    "lock": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/Cargo.lock",
+    "nuget": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/hardware/Wtm.Hardware/packages.lock.json",
+    "hardware": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/scripts/build-hardware.ps1#L8-L15",
+    "service": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/installer/RustWTM.wxs#L81-L100",
+    "policy": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-policy/src/default_config.toml#L1-L17",
+    "ipc": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/src/ipc_server.rs#L388-L438",
+    "history": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/src/history.rs#L126-L175",
+    "ai": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-ai/src/config.rs#L209-L245",
+    "provider": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-ai/src/provider.rs#L155-L180",
+    "telegram": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-service/Cargo.toml#L12-L15",
+    "updates": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-core/src/update.rs#L1-L15",
+    "defaults": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/crates/wtm-gui/src/app.rs#L1123",
+    "readme": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/README.md#L78-L88",
+    "RUSTSEC-2023-0089": "https://osv.dev/vulnerability/RUSTSEC-2023-0089",
+    "RUSTSEC-2026-0543": "https://osv.dev/vulnerability/RUSTSEC-2026-0543",
+    "GHSA-wrw7-89jp-8q8g": "https://osv.dev/vulnerability/GHSA-wrw7-89jp-8q8g",
+    "RUSTSEC-2024-0429": "https://osv.dev/vulnerability/RUSTSEC-2024-0429",
+    "RUSTSEC-2026-0574": "https://osv.dev/vulnerability/RUSTSEC-2026-0574",
+    "RUSTSEC-2026-0575": "https://osv.dev/vulnerability/RUSTSEC-2026-0575",
+    "RUSTSEC-2026-0576": "https://osv.dev/vulnerability/RUSTSEC-2026-0576",
+    "RUSTSEC-2026-0577": "https://osv.dev/vulnerability/RUSTSEC-2026-0577",
+    "RUSTSEC-2026-0578": "https://osv.dev/vulnerability/RUSTSEC-2026-0578",
+    "RUSTSEC-2026-0579": "https://osv.dev/vulnerability/RUSTSEC-2026-0579",
+    "RUSTSEC-2026-0580": "https://osv.dev/vulnerability/RUSTSEC-2026-0580",
+    "RUSTSEC-2026-0581": "https://osv.dev/vulnerability/RUSTSEC-2026-0581",
+    "RUSTSEC-2026-0582": "https://osv.dev/vulnerability/RUSTSEC-2026-0582",
+    "RUSTSEC-2026-0459": "https://osv.dev/vulnerability/RUSTSEC-2026-0459",
+    "RUSTSEC-2024-0370": "https://osv.dev/vulnerability/RUSTSEC-2024-0370",
+    "RUSTSEC-2026-0486": "https://osv.dev/vulnerability/RUSTSEC-2026-0486",
+    "RUSTSEC-2026-0649": "https://osv.dev/vulnerability/RUSTSEC-2026-0649",
+    "RUSTSEC-2026-0650": "https://osv.dev/vulnerability/RUSTSEC-2026-0650",
+    "RUSTSEC-2026-0659": "https://osv.dev/vulnerability/RUSTSEC-2026-0659",
+    "RUSTSEC-2026-0592": "https://osv.dev/vulnerability/RUSTSEC-2026-0592",
+    "RUSTSEC-2026-0724": "https://osv.dev/vulnerability/RUSTSEC-2026-0724",
+    "RUSTSEC-2026-0371": "https://osv.dev/vulnerability/RUSTSEC-2026-0371",
+    "RUSTSEC-2026-0370": "https://osv.dev/vulnerability/RUSTSEC-2026-0370",
+    "RUSTSEC-2026-0372": "https://osv.dev/vulnerability/RUSTSEC-2026-0372"
+  }
+}

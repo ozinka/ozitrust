@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "8a08cede-84db-4c96-bdb8-07ce99eb70ef",
+  "reviewed_at": "2026-12-29T12:56:00Z",
+  "model": "GPT-6",
+  "previous_id": null,
+  "project": {
+    "repository": "aicodeking/leanrea",
+    "name": "LeanREA",
+    "description": "Інструкції для AI-агента з аналізу вмісту програм і пакетів за допомогою локальних інструментів командного рядка.",
+    "category": "agent-skills",
+    "tags": [
+      "reverse engineering",
+      "static analysis",
+      "реверс-інжиніринг",
+      "CLI",
+      "Markdown"
+    ]
+  },
+  "target": {
+    "version": null,
+    "commit": "09ba4aa0217f82cd880f855a60b877f59f39b22b",
+    "channel": "repository",
+    "os": null,
+    "arch": null,
+    "artifact": null,
+    "sha256": null,
+    "provenance": "na",
+    "scope": "leanrea/SKILL.md як текстовий довідник для статичного аналізу без автоматичного виконання команд."
+  },
+  "risk": "medium",
+  "coverage": "complete",
+  "recommendation": "conditional",
+  "summary": "У тексті не виявлено явних вказівок викрадати дані чи приховано встановлювати програми. Використовуйте як довідник. Окремі приклади можуть видалити файли або виконати сторонній код.",
+  "conditions": [
+    "Переглядайте зафіксовану версію вручну. Не надавайте агенту загального дозволу запускати наведені команди.",
+    "Для аналізу використовуйте наявні довірені засоби та окрему тимчасову папку. Пропускайте автоматичне встановлення пакетів і запуск досліджуваної програми."
+  ],
+  "changes": null,
+  "checks": [
+    {
+      "area": "repository",
+      "status": "pass",
+      "result": "У відкритій історії main чотири коміти від aicodeking. Після початкового додавання змінювалася документація. GitHub не підтвердив підписи комітів. Тегів, стабільного релізу, SECURITY.md і публічних попереджень репозиторію не знайдено.",
+      "refs": [
+        "repository",
+        "history",
+        "advisories",
+        "commit"
+      ]
+    },
+    {
+      "area": "source",
+      "status": "concern",
+      "result": "Оглянуто 66 рядків SKILL.md, README та допоміжні сценарії bench/setup.sh і bench/run.py. Основна навичка містить Markdown із прикладами команд. Є команди для роботи з файлами, встановлення пакетів та вказівки для динамічного аналізу. У файлі навички немає явних адрес збору даних або вказівок створити автозапуск. Скрипти тестування окремо викликають npm і Claude CLI.",
+      "refs": [
+        "skill",
+        "setup",
+        "benchmark",
+        "runtime"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "status": "concern",
+      "result": "Для читання Markdown пакети не потрібні. Описані в README інсталятор skills та в прикладі Electron пакет @electron/asar не закріплені за версією. Неможливо прив’язати попередження до конкретної версії цих інструментів.",
+      "refs": [
+        "install",
+        "electron"
+      ]
+    },
+    {
+      "area": "pipeline",
+      "status": "na",
+      "result": "Вибрано текст із зафіксованого коміту main. Окрема збірка не потрібна. Workflow та запусків Actions не знайдено.",
+      "refs": [
+        "commit",
+        "actions"
+      ]
+    },
+    {
+      "area": "artifact",
+      "status": "na",
+      "result": "Дистрибутива немає. SKILL.md із архіву коміту та raw-копія GitHub побайтово збігаються. Розмір 8 374 байти. SHA-256 тексту 53581bd7fb1fae4352ab43252e67b84667b68895a68e372b99d302b58d9c782d. Це звірка двох копій з GitHub, підпис автора не підтверджено.",
+      "refs": [
+        "skill",
+        "raw"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "area": "source",
+      "severity": "medium",
+      "observation": "Приклад Electron очищує фіксований шлях у тимчасовій директорії перед розпакуванням.",
+      "impact": "Повторне виконання може видалити попередні результати аналізу.",
+      "mitigation": "Використовуйте нову порожню директорію для кожного зразка.",
+      "refs": [
+        "electron"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "severity": "medium",
+      "observation": "Приклад запускає через npx пакет без фіксованої версії з автоматичним підтвердженням.",
+      "impact": "Під час аналізу можливе виконання коду з реєстру пакетів.",
+      "mitigation": "Для недовірених файлів використовуйте попередньо перевірений локальний інструмент.",
+      "refs": [
+        "electron",
+        "install"
+      ]
+    }
+  ],
+  "gaps": [
+    "Оцінено лише використання тексту як довідника. Інсталятор, зовнішні пакети, роботу агента та результати бенчмарку не перевіряли в дії. Бінарного зразка для аналізу в репозиторії немає."
+  ],
+  "links": {
+    "input": "https://github.com/aicodeking/leanrea",
+    "repository": "https://github.com/aicodeking/leanrea",
+    "history": "https://github.com/aicodeking/leanrea/commits/main/",
+    "commit": "https://github.com/aicodeking/leanrea/commit/09ba4aa0217f82cd880f855a60b877f59f39b22b",
+    "advisories": "https://github.com/aicodeking/leanrea/security/advisories",
+    "actions": "https://github.com/aicodeking/leanrea/actions",
+    "skill": "https://github.com/aicodeking/leanrea/blob/09ba4aa0217f82cd880f855a60b877f59f39b22b/leanrea/SKILL.md",
+    "raw": "https://raw.githubusercontent.com/aicodeking/leanrea/09ba4aa0217f82cd880f855a60b877f59f39b22b/leanrea/SKILL.md",
+    "electron": "https://github.com/aicodeking/leanrea/blob/09ba4aa0217f82cd880f855a60b877f59f39b22b/leanrea/SKILL.md#L27-L31",
+    "runtime": "https://github.com/aicodeking/leanrea/blob/09ba4aa0217f82cd880f855a60b877f59f39b22b/leanrea/SKILL.md#L54-L66",
+    "install": "https://github.com/aicodeking/leanrea/blob/09ba4aa0217f82cd880f855a60b877f59f39b22b/README.md#L48-L69",
+    "setup": "https://github.com/aicodeking/leanrea/blob/09ba4aa0217f82cd880f855a60b877f59f39b22b/bench/setup.sh#L6-L16",
+    "benchmark": "https://github.com/aicodeking/leanrea/blob/09ba4aa0217f82cd880f855a60b877f59f39b22b/bench/run.py#L13-L28"
+  }
+}

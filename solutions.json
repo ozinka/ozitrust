@@ -1,0 +1,24 @@
+[
+  {
+    "id": "21st-dev",
+    "name": "21st.dev",
+    "type": "service",
+    "updated_at": "2026-12-29",
+    "tags": ["UI", "UX", "React", "frontend", "design", "components", "prototyping", "Codex", "MCP", "GitHub"],
+    "summary": "A service for finding interface examples and React components. Explain design preferences to an agent and compare alternative designs.",
+    "use_cases": [
+      "Find examples of search, filters, and tables in real products. Choose a React component or adapt an interaction pattern in your own implementation.",
+      "Collect examples in Taste with notes on what to reuse. Share these preferences with Codex through MCP or the CLI before designing a screen.",
+      "Compare two layouts side by side in Canvas, comment on specific areas, and review the next iteration.",
+      "Optionally connect Design Bug Bot to GitHub to flag readability and styling problems in pull requests."
+    ],
+    "idea": "For OziTrust, compare a compact table with search result cards on mobile. Measure how quickly users can find the platform, recommendation, and rationale. Implement the preferred version in the existing HTML and CSS.",
+    "limitations": "Based on the author’s materials. Integrations were not tested. Check each third-party component’s license and dependencies before reuse. Review repository permissions and data access before connecting a bot.",
+    "links": {
+      "21st.dev": "https://21st.dev/",
+      "Components": "https://21st.dev/community/components",
+      "Connect an agent": "https://21st.dev/docs/connect",
+      "Design Bug Bot": "https://21st.dev/design-bug-bot"
+    }
+  }
+]

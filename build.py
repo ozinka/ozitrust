@@ -1,6 +1,7 @@
 """Build the offline OziTrust catalog with Python 3.10+."""
 import json
 import re
+from html import escape
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -78,6 +79,28 @@ def validate(r):
                 r['risk'] == 'low' and not r['conditions'], 'conditions')
 
 
+def load_solutions(root):
+    path = root / 'solutions.json'
+    items = json.loads(path.read_text(encoding='utf8')) if path.exists() else []
+    require(isinstance(items, list), 'solutions')
+    seen = set()
+    for item in items:
+        require(isinstance(item, dict), 'solution')
+        for key in ('id', 'name', 'type', 'summary', 'idea', 'limitations', 'updated_at'):
+            require(isinstance(item.get(key), str) and item[key].strip(), key)
+        require(re.fullmatch('[a-z0-9-]+', item['id']) and item['id'] not in seen, 'solution id')
+        seen.add(item['id'])
+        datetime.strptime(item['updated_at'], '%Y-%m-%d')
+        for key in ('tags', 'use_cases'):
+            require(strings(item.get(key)) and item[key] and all(s.strip() for s in item[key]), key)
+        require(isinstance(item.get('links'), dict) and item['links'], 'links')
+        for url in item['links'].values():
+            require(isinstance(url, str), 'solution URL')
+            u = urlsplit(url)
+            require(u.scheme in ('http', 'https') and u.hostname and u.username is None, 'solution URL')
+    return items
+
+
 def build(root=ROOT):
     descriptions = root / 'projects.json'
     summaries = json.loads(descriptions.read_text(encoding='utf8')) if descriptions.exists() else {}
@@ -105,9 +128,19 @@ def build(root=ROOT):
     for filename in ('style.css', 'app.js'):
         html = html.replace('{{' + filename + '}}', (ROOT / 'portal' / filename).read_text(encoding='utf8'))
     data = json.dumps(rows, ensure_ascii=False, allow_nan=False).replace('<', r'\u003c')
+    solutions = json.dumps(load_solutions(root), ensure_ascii=False).replace('<', r'\u003c')
+    labels = json.loads((ROOT / 'portal/en.json').read_text(encoding='utf8'))
+    payloads = {'records': data, 'solutions': solutions,
+                'labels': json.dumps(labels, ensure_ascii=False).replace('<', r'\u003c')}
+
+    def render(match):
+        key = match[1]
+        return escape(labels[key[3:]]) if key.startswith('ui.') else payloads[key]
+
+    html = re.sub(r'{{(records|solutions|labels|ui\.\w+)}}', render, html)
     out = root / 'site/index.html'
     out.parent.mkdir(exist_ok=True)
-    out.write_text(html.replace('{{records}}', data), encoding='utf8')
+    out.write_text(html, encoding='utf8')
     print(f'{out} ({len(rows)} reviews)')
 
 

@@ -1,14 +1,15 @@
 'use strict'
 const $ = id => document.getElementById(id)
+const ui = JSON.parse($('labels').textContent)
 const rows = JSON.parse($('data').textContent)
 const form = $('filters')
-const rec = {install:'Можна використовувати', conditional:'З обмеженнями', insufficient_evidence:'Відкласти рішення', avoid:'Уникати'}
-const risk = {low:'Низький', medium:'Середній', high:'Високий', unknown:'Невідомий'}
-const provenance = {verified:'Підтверджено', mismatch:'Невідповідність', unverified:'Не підтверджено', na:'Не застосовується'}
-const area = {repository:'Репозиторій', source:'Вихідний код', dependencies:'Залежності', pipeline:'Процес випуску', artifact:'Файл'}
-const statusLabel = {pass:'Без зауважень', concern:'Є зауваження', unknown:'Бракує даних', na:'Не застосовується'}
+const rec = {install:ui.install, conditional:ui.conditional, insufficient_evidence:ui.defer, avoid:ui.avoid}
+const risk = {low:ui.low, medium:ui.medium, high:ui.high, unknown:ui.unknown}
+const provenance = {verified:ui.verified, mismatch:ui.mismatch, unverified:ui.unverified, na:ui.na}
+const area = {repository:ui.repository, source:ui.source, dependencies:ui.dependencies, pipeline:ui.pipeline, artifact:ui.file}
+const statusLabel = {pass:ui.pass, concern:ui.concern, unknown:ui.missing, na:ui.na}
 const date = r => r.reviewed_at.slice(0,10).split('-').reverse().join('.')
-const platform = t => t.channel === 'repository' ? 'З репозиторію' : t.channel === 'source' ? 'Лише код' : [t.os,t.arch].filter(Boolean).join(' · ') || t.channel || '—'
+const platform = t => t.channel === 'repository' ? ui.fromRepo : t.channel === 'source' ? ui.codeOnly : [t.os,t.arch].filter(Boolean).join(' · ') || t.channel || '—'
 const version = t => t.version || t.commit?.slice(0,8) || '—'
 function el(tag, text, cls) {
   const node = document.createElement(tag)
@@ -18,21 +19,21 @@ function el(tag, text, cls) {
 }
 const badge = r => el('span', rec[r.recommendation], 'badge '+r.recommendation)
 const fields = [
-  ['category','Категорія',r=>r.project.category],
-  ['recommendation','Рекомендація',r=>r.recommendation,rec],
-  ['risk','Ризик',r=>r.risk,risk],
-  ['provenance','Походження',r=>r.target.provenance,provenance],
-  ['os','ОС',r=>r.target.os],
-  ['arch','Архітектура',r=>r.target.arch],
-  ['channel','Канал',r=>r.target.channel],
-  ['model','Модель',r=>r.model]
+  ['category',ui.category,r=>r.project.category],
+  ['recommendation',ui.recommendation,r=>r.recommendation,rec],
+  ['risk',ui.risk,r=>r.risk,risk],
+  ['provenance',ui.provenance,r=>r.target.provenance,provenance],
+  ['os',ui.os,r=>r.target.os],
+  ['arch',ui.arch,r=>r.target.arch],
+  ['channel',ui.channel,r=>r.target.channel],
+  ['model',ui.model,r=>r.model]
 ]
-for (const [key,label,get,choices] of [...fields,['from','Від дати'],['to','До дати']]) {
+for (const [key,label,get,choices] of [...fields,['from',ui.fromDate],['to',ui.toDate]]) {
   const wrap = el('label',label)
   const field = el(get ? 'select' : 'input')
   field.name = key
   if (get) {
-    field.add(new Option('Усі',''))
+    field.add(new Option(ui.all,''))
     const options = choices || Object.fromEntries([...new Set(rows.map(get).filter(Boolean))].sort().map(v=>[v,v]))
     for (const [value,name] of Object.entries(options)) field.add(new Option(name,value))
   } else field.type = 'date'
@@ -49,7 +50,7 @@ function group(items, key) {
   return groups
 }
 const repoKey = r => r.project.repository.toLowerCase()
-const versionKey = r => r.target.version || r.target.commit || 'Без версії'
+const versionKey = r => r.target.version || r.target.commit || ui.noVersion
 const projects = group(rows,repoKey)
 function projectName(r) {
   const slug = r.project.repository.split('/')[1]
@@ -67,7 +68,7 @@ for (const [i,key] of Object.keys(rec).entries()) {
   }
   $('stats').append(b)
 }
-$('total').textContent = 'Проєктів — '+projects.size+' · Перевірок — '+rows.length
+$('total').textContent = ui.projectCount+projects.size+ui.reviewCount+rows.length
 $('toggle').onclick = () => {
   $('extra').hidden = !$('extra').hidden
   $('toggle').setAttribute('aria-expanded',String(!$('extra').hidden))
@@ -81,17 +82,21 @@ function projectRow([key,items]) {
     el('p',latest.project.overview,'overview'))
   const targets = [...new Set(items.map(r=>platform(r.target)))].sort()
   const versions = group(items,versionKey).size
-  a.append(title,el('span',versions,'versions'),el('span',items.length,'reviews'),
+  const versionCount = el('span',versions,'versions')
+  const reviewCount = el('span',items.length,'reviews')
+  versionCount.dataset.prefix = ui.versionPrefix
+  reviewCount.dataset.prefix = ui.reviewPrefix
+  a.append(title,versionCount,reviewCount,
     el('span',targets.join(', ')),el('time',date(latest)))
   return a
 }
 function projectPage(key) {
   const page = $('project')
-  const back = el('a','← До каталогу')
+  const back = el('a',ui.backCatalog)
   back.href = '#catalog'
   page.replaceChildren(back)
   const items = projects.get(key.toLowerCase())
-  if (!items) return page.append(el('h1','Проєкт не знайдено'))
+  if (!items) return page.append(el('h1',ui.missingProject))
   const repo = items[0].project.repository
   const link = el('a',repo+' ↗')
   link.href = 'https://github.com/'+repo
@@ -129,17 +134,17 @@ function filter() {
   })
   const groups = [...group(matches,repoKey)]
   if (f.sort==='old') groups.reverse()
-  if (f.sort==='name') groups.sort(([,a],[,b])=>projectName(a[0]).localeCompare(projectName(b[0]),'uk'))
+  if (f.sort==='name') groups.sort(([,a],[,b])=>projectName(a[0]).localeCompare(projectName(b[0]),'en'))
   for (const b of $('stats').children) b.setAttribute('aria-pressed',String(f.recommendation===b.dataset.key))
   const n = Object.keys(f).filter(k=>k!=='q' && k!=='sort' && f[k]).length
   $('count').textContent = n ? '· '+n : ''
   $('active').hidden = !(n || f.q || f.sort)
-  $('found').textContent = 'Проєктів — '+groups.length+' з '+projects.size+' · Збігів у звітах — '+matches.length
+  $('found').textContent = ui.projectCount+groups.length+ui.of+projects.size+ui.matchCount+matches.length
   $('results').replaceChildren(...groups.map(projectRow))
   $('empty').hidden = !!matches.length
   if (rows.length) {
-    $('emptyTitle').textContent = 'Збігів немає'
-    $('hint').textContent = 'Змініть запит або скиньте фільтри.'
+    $('emptyTitle').textContent = ui.noMatches
+    $('hint').textContent = ui.resetHint
   }
 }
 form.oninput = filter
@@ -151,15 +156,15 @@ form.onreset = event => {
 form.onsubmit = e => e.preventDefault()
 
 function detail(r) {
-  const back = el('a','← До каталогу')
+  const back = el('a',ui.backCatalog)
   back.href = '#catalog'
   const d = $('detail')
   d.replaceChildren(back)
-  if (!r) return d.append(el('h1','Звіт не знайдено'))
+  if (!r) return d.append(el('h1',ui.missingReview))
   back.href = '#project/'+repoKey(r)
-  back.textContent = '← Усі перевірки '+projectName(r)
+  back.textContent = ui.backReviews+projectName(r)
   const t = r.target, p = r.project
-  d.append(el('h1',p.name+' · '+version(t)),el('p',p.description),el('h2','Висновок'),el('p',r.summary),el('span','Рекомендація щодо використання — '),badge(r))
+  d.append(el('h1',p.name+' · '+version(t)),el('p',p.description),el('h2',ui.conclusion),el('p',r.summary),el('span',ui.usage),badge(r))
   function block(name) {
     const box = el('section',null,'panel prose')
     box.append(el('h2',name))
@@ -175,40 +180,40 @@ function detail(r) {
       box.append(a)
     }
   }
-  const info = block('Дані перевірки')
+  const info = block(ui.reviewData)
   const dl = el('dl')
   for (const [label,value] of Object.entries({
-    'Перевірено':date(r)+' · '+r.reviewed_at.slice(11,19)+' UTC','Модель':r.model,
-    'Ризик':risk[r.risk],'Перевірка':r.coverage==='complete'?'Повна':'Часткова',
-    'Репозиторій':p.repository,'Категорія':[p.category,...p.tags].join(' · '),
-    'Коміт':t.commit,'Платформа':platform(t),'Канал':t.channel,...(t.channel==='repository' ? {'Вміст':t.scope} :
-      {'Файл':t.artifact,'SHA-256':t.sha256,'Походження':provenance[t.provenance]})
+    [ui.reviewed]:date(r)+' · '+r.reviewed_at.slice(11,19)+' UTC',[ui.model]:r.model,
+    [ui.risk]:risk[r.risk],[ui.check]:r.coverage==='complete'?ui.complete:ui.partial,
+    [ui.repository]:p.repository,[ui.category]:[p.category,...p.tags].join(' · '),
+    [ui.commit]:t.commit,[ui.platform]:platform(t),[ui.channel]:t.channel,...(t.channel==='repository' ? {[ui.scope]:t.scope} :
+      {[ui.file]:t.artifact,'SHA-256':t.sha256,[ui.provenance]:provenance[t.provenance]})
   })) dl.append(el('dt',label),el('dd',value || '—'))
   info.append(dl)
   if (r.binaries?.length) {
-    const box = block('Статичний аналіз бінарників')
+    const box = block(ui.binaries)
     for (const file of r.binaries) {
       box.append(el('h3',file.path),el('small','SHA-256 · '+file.sha256),el('p',file.result))
       references(box,file.refs)
     }
   }
-  for (const [title,items] of [['Умови встановлення',r.conditions],['Прогалини',r.gaps],['Зміни',r.changes?[r.changes]:[]]]) {
+  for (const [title,items] of [[ui.conditions,r.conditions],[ui.gaps,r.gaps],[ui.changes,r.changes?[r.changes]:[]]]) {
     if (items.length) block(title).append(...items.map(s=>el('p',s)))
   }
   if (r.findings.length) {
-    const issues = block('Виявлені ризики')
+    const issues = block(ui.findings)
     for (const f of r.findings) {
-      issues.append(el('h3',area[f.area]+' · '+risk[f.severity]),el('p',f.observation),el('p','Вплив — '+f.impact),el('p','Як зменшити ризик — '+f.mitigation))
+      issues.append(el('h3',area[f.area]+' · '+risk[f.severity]),el('p',f.observation),el('p',ui.impact+f.impact),el('p',ui.mitigation+f.mitigation))
       references(issues,f.refs)
     }
   }
-  const checks = block('Результати перевірок')
+  const checks = block(ui.checks)
   for (const c of r.checks) {
-    checks.append(el('h3',(c.area==='artifact'?'Окремий файл':area[c.area])+' · '+statusLabel[c.status]),el('p',c.result))
+    checks.append(el('h3',(c.area==='artifact'?ui.artifact:area[c.area])+' · '+statusLabel[c.status]),el('p',c.result))
     references(checks,c.refs)
   }
-  references(block('Джерела'),Object.keys(r.links))
-  const history = block('Історія перевірок')
+  references(block(ui.sources),Object.keys(r.links))
+  const history = block(ui.history)
   for (const item of projects.get(repoKey(r))) {
     const a = el('a',[date(item),item.project.name,version(item.target),platform(item.target),item.target.artifact,rec[item.recommendation]].filter(Boolean).join(' · '))
     a.href = '#review/'+item.id
@@ -216,11 +221,58 @@ function detail(r) {
     history.append(a,el('br'))
   }
 }
+const solutions = JSON.parse($('solution-data').textContent)
+const query = $('solution-query')
+const tag = $('solution-tag')
+for (const t of [...new Set(solutions.flatMap(s=>s.tags))].sort((a,b)=>a.localeCompare(b,'en'))) {
+  tag.add(new Option(t,t))
+}
+function showSolutions() {
+  const single = location.hash.startsWith('#solution/')
+  const terms = query.value.trim().toLowerCase().split(/\s+/)
+  const items = solutions.filter(s=>{
+    if (single) return s.id === location.hash.slice(10)
+    const text = [s.name,s.type,s.summary,s.idea,...s.tags,...s.use_cases].join(' ').toLowerCase()
+    return (!tag.value || s.tags.includes(tag.value)) && terms.every(t=>text.includes(t))
+  })
+  const list = $('solution-list')
+  list.replaceChildren()
+  $('solution-count').textContent = items.length ? ui.solutionCount+items.length : ui.noMatches
+  if (single) {
+    const back = el('a',ui.allSolutions)
+    back.href = '#solutions'
+    list.append(back)
+  }
+  for (const s of items) {
+    const card = el('article',null,'panel prose')
+    const title = el('h2')
+    const link = el('a',s.name)
+    link.href = '#solution/'+s.id
+    title.append(link)
+    card.append(title,el('small',s.updated_at+' · '+s.tags.join(' · ')),el('p',s.summary))
+    const uses = el('ul')
+    for (const use of s.use_cases) uses.append(el('li',use))
+    card.append(el('h3',ui.useCases),uses,el('h3',ui.idea),el('p',s.idea),el('p',s.limitations))
+    for (const [label,url] of Object.entries(s.links)) {
+      const a = el('a',label)
+      a.href = url
+      card.append(a)
+    }
+    list.append(card)
+  }
+}
+query.oninput = tag.onchange = () => {
+  if (location.hash !== '#solutions') location.hash = '#solutions'
+  else showSolutions()
+}
 function route() {
   const hash = location.hash
-  const page = hash==='#guide'?'guide':hash.startsWith('#review/')?'detail':hash.startsWith('#project/')?'project':'catalog'
-  for (const id of ['catalog','guide','detail','project']) $(id).hidden = page!==id
-  for (const id of ['help','home']) $(id).classList.toggle('selected',(id==='help')===(page==='guide'))
+  const page = hash==='#solutions' || hash.startsWith('#solution/') ? 'solutions'
+    : hash==='#guide'?'guide':hash.startsWith('#review/')?'detail':hash.startsWith('#project/')?'project':'catalog'
+  for (const id of ['catalog','guide','detail','project','solutions']) $(id).hidden = page!==id
+  const active = page==='solutions'?'library':page==='guide'?'help':'home'
+  for (const id of ['help','home','library']) $(id).classList.toggle('selected',id===active)
+  if (page==='solutions') showSolutions()
   if (page==='project') projectPage(hash.slice(9))
   if (page==='detail') detail(rows.find(r=>r.id===hash.slice(8)))
   document.title = $(page).querySelector('h1').textContent+' · OziTrust'

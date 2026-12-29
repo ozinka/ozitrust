@@ -7,7 +7,7 @@
   "project": {
     "repository": "RustWTM/RustWTM",
     "name": "RustWTM MSI x64",
-    "description": "Диспетчер завдань Windows із моніторингом процесів та керуванням ресурсами.",
+    "description": "Windows task manager for monitoring processes and managing resources.",
     "category": "system-monitor",
     "tags": [
       "windows",
@@ -31,14 +31,14 @@
   "risk": "medium",
   "coverage": "partial",
   "recommendation": "insufficient_evidence",
-  "summary": "Статичний аналіз LeanREA не виявив явних ознак шкідливого коду в діях MSI. 20 із 20 файлів збігаються з ZIP x64. Встановлення служби LocalSystem варто відкласти до перевірки її фактичних прав у Windows.",
+  "summary": "LeanREA static analysis found no clear signs of malicious code in MSI actions. All 20 files match the x64 ZIP. Defer installing the LocalSystem service until its effective Windows permissions are verified.",
   "conditions": [],
-  "changes": "Повторна перевірка того самого SHA-256. Розібрано таблиці MSI, CAB, імпорти й рядки PE та маніфест .NET. Звірено вкладену DLL WiX з NuGet, а файли з ZIP x64. Повторна перевірка OSV не змінила переліку попереджень. Залишається непідтвердженою поведінка на встановленій системі.",
+  "changes": "Rechecked the same SHA-256. Parsed MSI tables, CAB, PE imports and strings, and the .NET manifest. Compared the embedded WiX DLL against NuGet and files against the x64 ZIP. Repeating OSV checks yielded the same advisories. Installed behavior remains unconfirmed.",
   "checks": [
     {
       "area": "repository",
       "status": "pass",
-      "result": "У MAINTAINERS.md зазначено OXOGNET OÜ. Переглянуто останні коміти, теги та SECURITY.md. Підтримується останній реліз. Публічних попереджень у GitHub API репозиторію на дату перевірки не знайдено. Тег v0.46.10 відповідає коміту релізу. Пізніші зміни main не включено.",
+      "result": "MAINTAINERS.md names OXOGNET OÜ. Reviewed recent commits, tags, and SECURITY.md. The latest release is supported. The GitHub repository API showed no public advisories on the review date. Tag v0.46.10 matches the release commit. Later main changes are excluded.",
       "refs": [
         "maintainer",
         "security",
@@ -50,7 +50,7 @@
     {
       "area": "source",
       "status": "concern",
-      "result": "Статично переглянуто точки входу GUI та служби, IPC, політики, історію SQLite, конфігурацію AI, Telegram, перевірку оновлень, WiX та інструкції інсталяції. GUI типово перевіряє GitHub. AI вимкнено, ключі захищені DPAPI. Telegram-керування вимагає окремої опції збірки. Служба перевіряє права адміністратора для керування, типово dry_run=true. MSI додає автозапуск служби LocalSystem. Видалення залишає історію та конфігурацію. Таблиці MSI підтверджують системне встановлення в Program Files, зміну PATH, два записи HKLM Software\\RustWTM та ярлик меню «Пуск». ServiceInstall і Wix4ServiceConfig задають автоматичний запуск RustWTM Governor від LocalSystem і перезапуск через 5 секунд після збою. У service.rs передбачено повний контроль SYSTEM і адміністраторів та читання і виконання для Users у каталозі даних. З 7 записів CustomAction шість належать WiX. Сьомий, RustWTMCleanup (3090), запускає wtm-service.exe cleanup під системними правами на кроці 3499 перед RemoveFiles лише при повному видаленні поза оновленням. Код передбачає відновлення плану живлення, зняття блокувань, очищення правил фаєрвола, перенаправлення диспетчера завдань і завдань запуску.",
+      "result": "Statically reviewed GUI and service entry points, IPC, policies, SQLite history, AI configuration, Telegram, update checks, WiX, and installation instructions. The GUI checks GitHub by default. AI is disabled and DPAPI protects keys. Telegram control requires a separate build option. The service checks administrator privileges for control and defaults to dry_run=true. The MSI sets up automatic startup for a LocalSystem service. Uninstallation retains history and configuration. MSI tables confirm system installation in Program Files, a PATH change, two HKLM Software\\RustWTM entries, and a Start menu shortcut. ServiceInstall and Wix4ServiceConfig specify automatic startup of RustWTM Governor as LocalSystem and restart five seconds after failure. In service.rs, SYSTEM and administrators have full control of the data directory and Users have read and execute access. Six of seven CustomAction entries belong to WiX. The seventh, RustWTMCleanup (3090), runs wtm-service.exe cleanup with system privileges at step 3499 before RemoveFiles only on full removal outside upgrades. The code restores the power plan, releases locks, and cleans up firewall rules, Task Manager redirection, and startup tasks.",
       "refs": [
         "installation",
         "service",
@@ -70,7 +70,7 @@
     {
       "area": "dependencies",
       "status": "concern",
-      "result": "OSV перевірено за версіями з обох lock-файлів. Серед 28 пар NuGet збігів немає. Серед 554 записів crates.io є збіги для 13 пакетів. GHSA для glib дублює RustSec. Перелік включає платформозалежні й опосередковані залежності, зокрема glib та zbus, присутність яких у Windows-збірці не доведено. atomic-polyfill 1.0.3 (RUSTSEC-2023-0089) — попередження про припинення супроводу. chrono 0.4.45 (RUSTSEC-2026-0543) — попередження про припинення супроводу. glib 0.18.5 (GHSA-wrw7-89jp-8q8g, RUSTSEC-2024-0429) — виправлення 0.20.0. heapless 0.7.17 (RUSTSEC-2026-0574, RUSTSEC-2026-0575, RUSTSEC-2026-0576, RUSTSEC-2026-0577, RUSTSEC-2026-0578, RUSTSEC-2026-0579, RUSTSEC-2026-0580, RUSTSEC-2026-0581, RUSTSEC-2026-0582) — виправлення 0.9.4. libsqlite3-sys 0.38.2 (RUSTSEC-2026-0459) — виправлення 0.39.0. proc-macro-error 1.0.4 (RUSTSEC-2024-0370) — попередження про припинення супроводу. rustix 1.1.5 (RUSTSEC-2026-0486) — виправлення 1.1.6. serde_json 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659) — виправлення 1.0.156, 1.0.157. url 2.5.8 (RUSTSEC-2026-0592) — виправлення 2.5.9. zbus 5.19.0 (RUSTSEC-2026-0724) — виправлення 5.19.1, 6.9.0. zbus_names 4.3.5 (RUSTSEC-2026-0371) — попередження про припинення супроводу. zvariant 5.15.1 (RUSTSEC-2026-0370) — попередження про припинення супроводу. zvariant_derive 5.15.1 (RUSTSEC-2026-0372) — попередження про припинення супроводу.",
+      "result": "OSV checks covered both lockfiles. No matches among 28 NuGet pairs. Among 554 crates.io entries, 13 packages matched. The glib GHSA duplicates RustSec. The list includes platform-specific and transitive dependencies such as glib and zbus whose presence in the Windows build is unproven. atomic-polyfill 1.0.3 (RUSTSEC-2023-0089) — maintenance discontinued. chrono 0.4.45 (RUSTSEC-2026-0543) — maintenance discontinued. glib 0.18.5 (GHSA-wrw7-89jp-8q8g, RUSTSEC-2024-0429) — fixed in 0.20.0. heapless 0.7.17 (RUSTSEC-2026-0574, RUSTSEC-2026-0575, RUSTSEC-2026-0576, RUSTSEC-2026-0577, RUSTSEC-2026-0578, RUSTSEC-2026-0579, RUSTSEC-2026-0580, RUSTSEC-2026-0581, RUSTSEC-2026-0582) — fixed in 0.9.4. libsqlite3-sys 0.38.2 (RUSTSEC-2026-0459) — fixed in 0.39.0. proc-macro-error 1.0.4 (RUSTSEC-2024-0370) — maintenance discontinued. rustix 1.1.5 (RUSTSEC-2026-0486) — fixed in 1.1.6. serde_json 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659) — fixed in 1.0.156, 1.0.157. url 2.5.8 (RUSTSEC-2026-0592) — fixed in 2.5.9. zbus 5.19.0 (RUSTSEC-2026-0724) — fixed in 5.19.1, 6.9.0. zbus_names 4.3.5 (RUSTSEC-2026-0371) — maintenance discontinued. zvariant 5.15.1 (RUSTSEC-2026-0370) — maintenance discontinued. zvariant_derive 5.15.1 (RUSTSEC-2026-0372) — maintenance discontinued.",
       "refs": [
         "manifest",
         "lock",
@@ -105,7 +105,7 @@
     {
       "area": "pipeline",
       "status": "pass",
-      "result": "CI та Release успішні на тому самому SHA. Тригер push тега. Actions зафіксовано за SHA. Збірка має доступ на читання, Cargo працює з --locked, .NET використовує RestoreLockedMode. Окремі завдання створюють атестацію та публікують файли від github-actions[bot]. Підпис Windows пропущено.",
+      "result": "CI and Release succeeded on the same SHA following a tag push. Actions are pinned by SHA. The build has read access, Cargo uses --locked, and .NET uses RestoreLockedMode. Separate jobs generate the attestation and publish files as github-actions[bot]. Windows signing was skipped.",
       "refs": [
         "workflow",
         "packaging",
@@ -118,7 +118,7 @@
     {
       "area": "artifact",
       "status": "pass",
-      "result": "Обчислений SHA-256 збігся з .sha256 та digest GitHub API. gh attestation verify 2.108.0 підтвердив підписану атестацію для точних байтів, RustWTM/RustWTM, release.yml, refs/tags/v0.46.10 і повного SHA. У підписаній заяві вказано GitHub-hosted runner і запуск 52426206062. У MSI не знайдено імені потоку DigitalSignature. Authenticode видавця не підтверджено. Повторно перевірено атестацію з виключенням self-hosted runners. 7-Zip показав 34 потоки Compound та один вбудований cab1.cab. Усі 20 файлів із CAB побайтово збігаються з відповідниками в ZIP x64, включно з чотирма EXE і двома DLL. Усі 16 наявних записів MsiFileHash збіглися. Окремий Binary.Wix4UtilCA_X64 збігається з wix-ir/utilca.dll-1 у WixToolset.Util.wixext 5.0.2 з NuGet (SHA-256 DLL 7aacd4c18710e9bc4ff2034895a0a0c8f80f21809fb177d520e93f7688216e6d). Переглянуто імпорти та рядки семи PE через objdump і локальне читання байтів. Служба імпортує WinHTTP, CreateProcessW і TerminateProcess. Рядок api.telegram.org відповідає модулю Telegram. У GUI і CLI присутні адреси AI-провайдерів. Це не доказ фактичних з’єднань. У маніфесті wtm-hardware.exe є 181 запис, зокрема LibreHardwareMonitorLib.dll та HidSharp.dll. У таблицях MSI не знайдено окремої дії завантаження стороннього коду.",
+      "result": "Computed SHA-256 matched .sha256 and the GitHub API digest. gh attestation verify 2.108.0 confirmed a signed attestation for the exact bytes, RustWTM/RustWTM, release.yml, refs/tags/v0.46.10, and full SHA. The signed statement identifies a GitHub-hosted runner and run 52426206062. No DigitalSignature stream name was found in the MSI. Publisher Authenticode was not confirmed. Reverified the attestation excluding self-hosted runners. 7-Zip showed 34 Compound streams and one embedded cab1.cab. All 20 CAB files match their x64 ZIP counterparts byte for byte, including four EXEs and two DLLs. All 16 available MsiFileHash entries matched. Binary.Wix4UtilCA_X64 matches wix-ir/utilca.dll-1 in WixToolset.Util.wixext 5.0.2 from NuGet (DLL SHA-256 7aacd4c18710e9bc4ff2034895a0a0c8f80f21809fb177d520e93f7688216e6d). Reviewed seven PE files’ imports and strings using objdump and local byte reads. The service imports WinHTTP, CreateProcessW, and TerminateProcess. The api.telegram.org string corresponds to Telegram. GUI and CLI contain AI provider addresses. These do not establish actual connections. The wtm-hardware.exe manifest has 181 entries including LibreHardwareMonitorLib.dll and HidSharp.dll. No separate third-party code download action appeared in MSI tables.",
       "refs": [
         "checksum",
         "download",
@@ -138,9 +138,9 @@
     {
       "area": "dependencies",
       "severity": "medium",
-      "observation": "У Cargo.lock є serde_json 1.0.154. AI-модуль розбирає відповіді провайдера як JSON.",
-      "impact": "Для цієї версії описано ризик аварійного завершення під час розбору зовнішніх даних. Застосовність до конкретної конфігурації функцій не підтверджено.",
-      "mitigation": "Залишити AI та Telegram вимкненими. Перевірити оновлення serde_json до 1.0.157 або новішої версії.",
+      "observation": "Cargo.lock contains serde_json 1.0.154. The AI module parses provider responses as JSON.",
+      "impact": "This version has a reported crash risk while parsing external data. Applicability to this feature configuration remains unconfirmed.",
+      "mitigation": "Leave AI and Telegram disabled. Check for an upgrade to serde_json 1.0.157 or later.",
       "refs": [
         "provider",
         "ai",
@@ -150,9 +150,9 @@
     {
       "area": "artifact",
       "severity": "low",
-      "observation": "Завдання sign пропущено, реліз опубліковано без підпису видавця Windows.",
-      "impact": "Windows може показати попередження про невідомого видавця. GitHub підтверджує походження перевірених байтів.",
-      "mitigation": "Не вимикати захист Windows. Звіряти файл і атестацію після кожного оновлення.",
+      "observation": "The sign job was skipped. The release lacks a Windows publisher signature.",
+      "impact": "Windows may display an unknown publisher warning. GitHub confirms the provenance of the reviewed bytes.",
+      "mitigation": "Keep Windows protection enabled. Recheck the file and attestation after every update.",
       "refs": [
         "run",
         "readme",
@@ -162,9 +162,9 @@
     {
       "area": "source",
       "severity": "medium",
-      "observation": "MSI запускає службу LocalSystem з автоматичним стартом. Для історії використовується bundled SQLite через libsqlite3-sys 0.38.2.",
-      "impact": "Служба має широкі права. Попередження SQLite стосується відкриття недовірених локальних файлів бази та WAL. Каталог даних обмежено правами доступу, застосовність сценарію не доведено.",
-      "mitigation": "Для моніторингу обрати ZIP. Не підміняти файли історії. Перевірити оновлення libsqlite3-sys до 0.39.0 або новішої версії.",
+      "observation": "The MSI starts an automatic LocalSystem service. History uses bundled SQLite via libsqlite3-sys 0.38.2.",
+      "impact": "The service has extensive privileges. The SQLite advisory concerns opening untrusted local database and WAL files. Access controls restrict the data directory. Applicability remains unproven.",
+      "mitigation": "Use the ZIP for monitoring. Do not replace history files. Check for an upgrade to libsqlite3-sys 0.39.0 or later.",
       "refs": [
         "service",
         "security",
@@ -175,8 +175,8 @@
     }
   ],
   "gaps": [
-    "Статичний огляд обмежений описаним сценарієм. Програму не запускали, мережевий трафік не вимірювали, незалежну збірку не виконували. Збіги OSV за lock-файлом не доводять виконання відповідних функцій.",
-    "Не перевірено фактичні ACL служби та файлів на Windows, поведінку після перезавантаження й видалення, усі гілки машинного коду та реалізації 181 компонента .NET. Збіг із ZIP спільної збірки не є незалежним відтворенням."
+    "Static review was limited to the stated scenario. The application was not run, traffic was not measured, and no independent build was performed. Lockfile matches in OSV do not prove execution of affected functions.",
+    "Effective Windows service and file ACLs, behavior after reboot and uninstall, all machine code paths, and the implementations of 181 .NET components were not verified. Matching the ZIP from the same build does not independently reproduce it."
   ],
   "links": {
     "input": "https://github.com/RustWTM/RustWTM",

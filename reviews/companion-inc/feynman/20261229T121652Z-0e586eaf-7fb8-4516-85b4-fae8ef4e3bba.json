@@ -7,7 +7,7 @@
   "project": {
     "repository": "Companion-Inc/feynman",
     "name": "Feynman Skills",
-    "description": "Інструкції для роботи з публікаціями, пошуку сесій та експериментів у Docker.",
+    "description": "Instructions for working with publications, searching sessions, and experimenting in Docker.",
     "category": "agent-skills",
     "tags": [
       "research",
@@ -27,22 +27,22 @@
     "artifact": null,
     "sha256": null,
     "provenance": "na",
-    "scope": "Ручне використання тексту skills/{eli5,session-search,docker}/SKILL.md з Git. Без автоматичного встановлення та виконання команд."
+    "scope": "Manual use of skills/{eli5,session-search,docker}/SKILL.md from Git. No automatic installation or command execution."
   },
   "risk": "medium",
   "coverage": "complete",
   "recommendation": "conditional",
-  "summary": "Можна взяти за основу три переглянуті інструкції з цього коміту. Не надавайте агенту автоматичного доступу до історії сесій, оболонки чи Docker.",
+  "summary": "Use the three reviewed instructions from this commit as a starting point. Do not give the agent automatic access to session history, the shell, or Docker.",
   "conditions": [
-    "Скопіюйте лише потрібний текст із зафіксованого коміту в окремий проєкт. Пропустіть глобальний інсталятор.",
-    "Вимагайте підтвердження команд, читання історії та мережевих запитів. Використовуйте окрему робочу папку без секретів."
+    "Copy only the required text from the pinned commit into a separate project. Skip the global installer.",
+    "Require approval for commands, history access, and network requests. Use a separate workspace without secrets."
   ],
   "changes": null,
   "checks": [
     {
       "area": "repository",
       "status": "pass",
-      "result": "GitHub перенаправляє стару адресу до Companion-Inc/feynman. Тег v0.5.92 відповідає коміту Advait Paliwal від 28.12.2026 з перевіреним GitHub підписом. Реліз опублікував github-actions[bot]. На дату огляду API публічних попереджень репозиторію повернув порожній список.",
+      "result": "GitHub redirects the old URL to Companion-Inc/feynman. Tag v0.5.92 points to Advait Paliwal’s December 28, 2026 commit with a GitHub-verified signature. github-actions[bot] published the release. The public repository advisory API returned an empty list on the review date.",
       "refs": [
         "input",
         "repository",
@@ -54,7 +54,7 @@
     {
       "area": "source",
       "status": "concern",
-      "result": "Прочитано три SKILL.md. ELI5 пропонує звернення через feynman alpha, Session Search читає локальні JSONL, Docker описує запуск дослідницького коду. Окремо оглянуто альтернативний Unix-інсталятор.",
+      "result": "Read three SKILL.md files. ELI5 suggests requests through feynman alpha, Session Search reads local JSONL files, and Docker describes running research code. Also reviewed the alternative Unix installer.",
       "refs": [
         "eli5",
         "sessions",
@@ -65,7 +65,7 @@
     {
       "area": "dependencies",
       "status": "na",
-      "result": "Для ручного читання Markdown немає пакетних залежностей. Команди з прикладів потребують окремих програм і пакетів.",
+      "result": "Reading Markdown manually requires no packages. The example commands require separate programs and packages.",
       "refs": [
         "docker",
         "eli5"
@@ -74,7 +74,7 @@
     {
       "area": "pipeline",
       "status": "pass",
-      "result": "Запуск Publish and Release з події push до main успішний на тому самому SHA. Вибрані Markdown-файли читаються прямо з коміту без стадії збірки.",
+      "result": "Publish and Release succeeded on a push to main at the same SHA. The selected Markdown files come directly from the commit without a build step.",
       "refs": [
         "run",
         "workflow",
@@ -84,7 +84,7 @@
     {
       "area": "artifact",
       "status": "na",
-      "result": "Для тексту з Git окремий дистрибутив не потрібен.",
+      "result": "Text from Git requires no separate distribution.",
       "refs": [
         "eli5",
         "sessions",
@@ -96,9 +96,9 @@
     {
       "area": "source",
       "severity": "medium",
-      "observation": "Приклади Docker монтують поточну папку з правом запису. Мережа типово доступна. Session Search пропонує пошук по попередніх сесіях.",
-      "impact": "При виконанні команд сторонній код може змінювати робочі файли, а історія інших проєктів може потрапити до контексту агента.",
-      "mitigation": "Обмежте доступ окремою папкою й вибраними сесіями. Не запускайте приклади автоматично.",
+      "observation": "Docker examples mount the current directory with write access. Networking is available by default. Session Search suggests searching previous sessions.",
+      "impact": "Running the commands may let third-party code modify working files and bring other projects’ history into the agent context.",
+      "mitigation": "Limit access to a separate folder and selected sessions. Do not run examples automatically.",
       "refs": [
         "docker",
         "sessions"
@@ -107,9 +107,9 @@
     {
       "area": "source",
       "severity": "medium",
-      "observation": "Альтернативний install-skills.sh розпаковує архів без звірки SHA-256 і видаляє цільову папку перед копіюванням. Її можна задати через --dir.",
-      "impact": "Якщо вказати наявний спільний каталог, можна втратити сторонні файли. Типовий шлях має окрему підпапку feynman.",
-      "mitigation": "Копіюйте потрібні файли вручну. Не вказуйте каталог з іншими даними.",
+      "observation": "The alternative install-skills.sh extracts an archive without checking SHA-256 and deletes the destination before copying. The --dir option sets that destination.",
+      "impact": "Selecting an existing shared directory could delete unrelated files. The default path has a dedicated feynman subdirectory.",
+      "mitigation": "Copy the required files manually. Avoid directories containing other data.",
       "refs": [
         "installer",
         "destination"
@@ -117,7 +117,7 @@
     }
   ],
   "gaps": [
-    "Висновок обмежений трьома вказаними Markdown-файлами. Інші 13 навичок, промпти, зовнішні інструменти та повна інсталяція потребують окремої перевірки."
+    "This assessment covers only the three specified Markdown files. The other 13 skills, prompts, external tools, and full installation require separate review."
   ],
   "links": {
     "input": "https://github.com/advaitpaliwal/feynman",

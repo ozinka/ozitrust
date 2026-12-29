@@ -96,14 +96,20 @@ dd{margin:0}
   dl{grid-template-columns:100px 1fr;font-size:14px}
 }
 #project h1{margin-bottom:6px}
+#solutions li+li{margin-top:8px}
+#solutions .prose{overflow-wrap:anywhere}
+@media(max-width:480px){
+  .bar{height:auto;flex-direction:column;gap:6px;padding-top:10px}
+  nav{height:42px;gap:20px}
+}
 .release h2{margin:0;padding:16px 22px}
 .release h3{margin:0;background:#edf3f8;color:#405a74;font-size:14px;padding:9px 22px}
 .review{display:grid;grid-template-columns:1fr 190px auto;align-items:center;gap:14px;padding:16px 22px}
 .review time{text-align:right;font-size:14px}
 .review small{font-size:13px}
 @media(max-width:760px){
-  .versions::before{content:"Версій — "}
-  .reviews::before{content:"Перевірок — "}
+  .versions::before{content:attr(data-prefix)}
+  .reviews::before{content:attr(data-prefix)}
   .review{grid-template-columns:1fr auto;padding:14px;gap:8px}
   .review div{grid-column:1/-1}
   .review .badge{font-size:12px}

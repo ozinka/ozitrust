@@ -7,12 +7,12 @@
   "project": {
     "repository": "aicodeking/leanrea",
     "name": "LeanREA",
-    "description": "Інструкції для AI-агента з аналізу вмісту програм і пакетів за допомогою локальних інструментів командного рядка.",
+    "description": "Instructions for an AI agent to inspect software and packages using local command-line tools.",
     "category": "agent-skills",
     "tags": [
       "reverse engineering",
       "static analysis",
-      "реверс-інжиніринг",
+      "reverse-engineering",
       "CLI",
       "Markdown"
     ]
@@ -26,22 +26,22 @@
     "artifact": null,
     "sha256": null,
     "provenance": "na",
-    "scope": "leanrea/SKILL.md як текстовий довідник для статичного аналізу без автоматичного виконання команд."
+    "scope": "leanrea/SKILL.md as a text reference for static analysis without automatic command execution."
   },
   "risk": "medium",
   "coverage": "complete",
   "recommendation": "conditional",
-  "summary": "У тексті не виявлено явних вказівок викрадати дані чи приховано встановлювати програми. Використовуйте як довідник. Окремі приклади можуть видалити файли або виконати сторонній код.",
+  "summary": "The text contains no explicit instructions to steal data or silently install software. Use as a reference. Some examples can delete files or execute third-party code.",
   "conditions": [
-    "Переглядайте зафіксовану версію вручну. Не надавайте агенту загального дозволу запускати наведені команди.",
-    "Для аналізу використовуйте наявні довірені засоби та окрему тимчасову папку. Пропускайте автоматичне встановлення пакетів і запуск досліджуваної програми."
+    "Read the pinned version manually. Do not give an agent blanket permission to run the commands.",
+    "Use existing trusted tools and a separate temporary folder. Skip automatic package installation and execution of the program under review."
   ],
   "changes": null,
   "checks": [
     {
       "area": "repository",
       "status": "pass",
-      "result": "У відкритій історії main чотири коміти від aicodeking. Після початкового додавання змінювалася документація. GitHub не підтвердив підписи комітів. Тегів, стабільного релізу, SECURITY.md і публічних попереджень репозиторію не знайдено.",
+      "result": "Public main history contains four commits by aicodeking. Changes after the initial addition concerned documentation. GitHub did not verify commit signatures. No tags, stable release, SECURITY.md, or public repository advisories were found.",
       "refs": [
         "repository",
         "history",
@@ -52,7 +52,7 @@
     {
       "area": "source",
       "status": "concern",
-      "result": "Оглянуто 66 рядків SKILL.md, README та допоміжні сценарії bench/setup.sh і bench/run.py. Основна навичка містить Markdown із прикладами команд. Є команди для роботи з файлами, встановлення пакетів та вказівки для динамічного аналізу. У файлі навички немає явних адрес збору даних або вказівок створити автозапуск. Скрипти тестування окремо викликають npm і Claude CLI.",
+      "result": "Reviewed 66 lines of SKILL.md, README, and helper scripts bench/setup.sh and bench/run.py. The main skill contains Markdown with command examples, including file operations, package installation, and dynamic analysis instructions. The skill file contains no explicit collection endpoints or startup persistence instructions. Benchmark scripts separately invoke npm and Claude CLI.",
       "refs": [
         "skill",
         "setup",
@@ -63,7 +63,7 @@
     {
       "area": "dependencies",
       "status": "concern",
-      "result": "Для читання Markdown пакети не потрібні. Описані в README інсталятор skills та в прикладі Electron пакет @electron/asar не закріплені за версією. Неможливо прив’язати попередження до конкретної версії цих інструментів.",
+      "result": "Reading Markdown requires no packages. The skills installer in README and @electron/asar in the Electron example are unpinned. Advisories cannot be mapped to a specific version of these tools.",
       "refs": [
         "install",
         "electron"
@@ -72,7 +72,7 @@
     {
       "area": "pipeline",
       "status": "na",
-      "result": "Вибрано текст із зафіксованого коміту main. Окрема збірка не потрібна. Workflow та запусків Actions не знайдено.",
+      "result": "Selected text from a pinned main commit. No separate build is needed. No workflow or Actions runs were found.",
       "refs": [
         "commit",
         "actions"
@@ -81,7 +81,7 @@
     {
       "area": "artifact",
       "status": "na",
-      "result": "Дистрибутива немає. SKILL.md із архіву коміту та raw-копія GitHub побайтово збігаються. Розмір 8 374 байти. SHA-256 тексту 53581bd7fb1fae4352ab43252e67b84667b68895a68e372b99d302b58d9c782d. Це звірка двох копій з GitHub, підпис автора не підтверджено.",
+      "result": "No distribution. The SKILL.md file from the commit archive matches the raw GitHub copy byte for byte. Size 8,374 bytes. Text SHA-256 53581bd7fb1fae4352ab43252e67b84667b68895a68e372b99d302b58d9c782d. This compares two GitHub copies. The author signature remains unverified.",
       "refs": [
         "skill",
         "raw"
@@ -92,9 +92,9 @@
     {
       "area": "source",
       "severity": "medium",
-      "observation": "Приклад Electron очищує фіксований шлях у тимчасовій директорії перед розпакуванням.",
-      "impact": "Повторне виконання може видалити попередні результати аналізу.",
-      "mitigation": "Використовуйте нову порожню директорію для кожного зразка.",
+      "observation": "The Electron example clears a fixed temporary path before extraction.",
+      "impact": "Repeating the command can delete previous analysis results.",
+      "mitigation": "Use a fresh empty directory for each sample.",
       "refs": [
         "electron"
       ]
@@ -102,9 +102,9 @@
     {
       "area": "dependencies",
       "severity": "medium",
-      "observation": "Приклад запускає через npx пакет без фіксованої версії з автоматичним підтвердженням.",
-      "impact": "Під час аналізу можливе виконання коду з реєстру пакетів.",
-      "mitigation": "Для недовірених файлів використовуйте попередньо перевірений локальний інструмент.",
+      "observation": "The example invokes an unpinned package through npx with automatic confirmation.",
+      "impact": "Package registry code may execute during analysis.",
+      "mitigation": "Use a previously verified local tool for untrusted files.",
       "refs": [
         "electron",
         "install"
@@ -112,7 +112,7 @@
     }
   ],
   "gaps": [
-    "Оцінено лише використання тексту як довідника. Інсталятор, зовнішні пакети, роботу агента та результати бенчмарку не перевіряли в дії. Бінарного зразка для аналізу в репозиторії немає."
+    "Only use of the text as a reference was assessed. The installer, external packages, agent operation, and benchmark results were not tested in practice. The repository has no binary sample to analyze."
   ],
   "links": {
     "input": "https://github.com/aicodeking/leanrea",

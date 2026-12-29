@@ -1,4 +1,6 @@
 {
-  "companion-inc/feynman": "AI-агент і набір інструкцій для пошуку наукових праць, аналізу статей та планування експериментів.",
-  "rustwtm/rustwtm": "Диспетчер завдань для Windows. Показує історію навантаження та дозволяє обмежувати використання процесора й пам’яті окремими програмами."
+  "companion-inc/feynman": "AI agent and skills for finding scientific papers, analyzing articles, and planning experiments.",
+  "rustwtm/rustwtm": "Windows task manager that shows resource usage history and limits CPU and memory use by individual applications.",
+  "lewisorton/tailremote": "Host for remote desktop control from a browser over Tailscale or a local network. Supports WebRTC, file transfers, and clipboard synchronization.",
+  "rustdesk/rustdesk": "Remote desktop client and host with file transfer, clipboard sharing, and support for self-hosted rendezvous and relay servers."
 }

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OziTrust Backlog"
+  short_description: "List pending OziTrust reviews and indexing tasks"
+  default_prompt: "Use $ozitrust-backlog to show unfinished OziTrust tasks."

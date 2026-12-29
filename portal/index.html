@@ -1,30 +1,40 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>OziTrust · Каталог проєктів</title>
+<title>{{ui.title}}</title>
 <style>{{style.css}}</style>
 <header><div class="wrap bar">
 <a class="brand" href="#catalog"><svg width="33" height="36" viewBox="0 0 34 38" fill="none" stroke="#57e4c2" stroke-width="3" stroke-linejoin="round"><path d="M17 2 31 8v10q0 11-14 18Q3 29 3 18V8Z"/><path d="m10 18 5 5 10-11"/></svg>OziTrust</a>
-<nav><a href="#catalog" id="home">Каталог</a><a href="#guide" id="help">Методика</a></nav>
+<nav><a href="#catalog" id="home">{{ui.catalog}}</a><a href="#solutions" id="library">{{ui.solutions}}</a><a href="#guide" id="help">{{ui.guide}}</a></nav>
 </div></header>
 <main class="wrap">
+<section id="solutions" hidden>
+<h1>{{ui.solutionTitle}}</h1>
+<p>{{ui.solutionHint}}</p>
+<div class="tools">
+<label class="search"><input type="search" id="solution-query" placeholder="{{ui.solutionPlaceholder}}" aria-label="{{ui.solutionSearch}}"></label>
+<select id="solution-tag" aria-label="{{ui.tag}}"><option value="">{{ui.allTags}}</option></select>
+</div>
+<p id="solution-count" role="status"></p>
+<div id="solution-list"></div>
+</section>
 <section id="catalog">
-<div class="line"><h1>Каталог проєктів</h1><span id="total"></span></div>
+<div class="line"><h1>{{ui.catalogTitle}}</h1><span id="total"></span></div>
 <div id="stats"></div>
 <form id="filters">
 <div class="tools">
 <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-<input type="search" aria-label="Пошук" placeholder="Назва, репозиторій або тег…" name="q"></label>
-<button type="button" id="toggle" aria-expanded="false" aria-controls="extra"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5m5 0h10M2 17h11m5 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Фільтри<span id="count"></span></button>
-<select name="sort" aria-label="Сортування"><option value="">Спочатку нові</option><option value="old">Спочатку давні</option><option value="name">За назвою</option></select>
+<input type="search" aria-label="{{ui.search}}" placeholder="{{ui.searchHint}}" name="q"></label>
+<button type="button" id="toggle" aria-expanded="false" aria-controls="extra"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5m5 0h10M2 17h11m5 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>{{ui.filters}}<span id="count"></span></button>
+<select name="sort" aria-label="{{ui.sort}}"><option value="">{{ui.latest}}</option><option value="old">{{ui.oldest}}</option><option value="name">{{ui.byName}}</option></select>
 </div>
 <div id="extra" hidden></div>
-<div class="line" id="active" hidden><span id="found" role="status"></span><button type="reset">Скинути все</button></div>
+<div class="line" id="active" hidden><span id="found" role="status"></span><button type="reset">{{ui.reset}}</button></div>
 </form>
 <div class="panel">
-<div class="row heading"><span>Проєкт</span><span>Версій</span><span>Перевірок</span><span>Платформи й цілі</span><span>Остання перевірка</span></div>
+<div class="row heading"><span>{{ui.project}}</span><span>{{ui.versions}}</span><span>{{ui.reviews}}</span><span>{{ui.targets}}</span><span>{{ui.lastReview}}</span></div>
 <div id="results"></div>
 <div id="empty">
 <svg width="144" height="106" viewBox="0 0 144 106" fill="none" stroke-linejoin="round" stroke-width="2">
@@ -35,27 +45,29 @@
 <path d="m98 48 23 9v12q0 16-23 27Q75 85 75 69V57Z" stroke="#087e71" fill="#93ead6"/>
 <path d="m88 70 7 7 14-16" stroke="#08665d" stroke-width="4"/>
 <path d="M119 14v14m-7-7h14M9 49v10m-5-5h10" stroke="#43b49e"/></svg>
-<h2 id="emptyTitle">Каталог поки порожній</h2>
-<p id="hint">Надішліть посилання на GitHub або новину в чат OziTrust.<br>Після першої перевірки тут з’явиться звіт.</p>
+<h2 id="emptyTitle">{{ui.empty}}</h2>
+<p id="hint">{{ui.submit}}<br>{{ui.firstReview}}</p>
 </div></div>
 </section>
 <article id="project" hidden></article>
 <article id="detail" hidden></article>
 <article id="guide" hidden>
-<a href="#catalog">← До каталогу</a><h1>Методика перевірки</h1>
+<a href="#catalog">{{ui.backCatalog}}</a><h1>{{ui.guideTitle}}</h1>
 <div class="panel prose">
-<h2>Що перевіряємо</h2>
-<p>Для конкретного коміту досліджуємо історію проєкту, поведінку коду, залежності та процес випуску. Для вибраного файла окремо перевіряємо SHA-256 і докази зв’язку зі збіркою.</p>
-<p>Для інструкцій, шаблонів і скриптів, які використовують прямо з репозиторію, оцінюємо конкретні шляхи на зафіксованому коміті, доступ до даних і дії під час використання. Окремий бінарник для такої перевірки не потрібен.</p>
-<h2>Як читати рекомендації</h2>
-<p><b>Можна використовувати</b> — низький ризик, повна перевірка та підтверджене походження файла, якщо він потрібен.</p>
-<p><b>З обмеженнями</b> — перед використанням потрібно виконати умови зі звіту.</p>
-<p><b>Відкласти рішення</b> — відкладіть використання до отримання доказів. Ця оцінка також стосується перевірок лише коду, коли потрібен окремий файл.</p>
-<p><b>Уникати</b> — виявлено суттєвий ризик або невідповідність файла.</p>
-<p>Висновок стосується лише вказаної версії та цілі на дату перевірки. Він не гарантує безпеки наступних релізів.</p>
+<h2>{{ui.what}}</h2>
+<p>{{ui.scopeGuide}}</p>
+<p>{{ui.gitGuide}}</p>
+<h2>{{ui.readGuide}}</h2>
+<p><b>{{ui.install}}</b>{{ui.installGuide}}</p>
+<p><b>{{ui.conditional}}</b>{{ui.conditionalGuide}}</p>
+<p><b>{{ui.defer}}</b>{{ui.deferGuide}}</p>
+<p><b>{{ui.avoid}}</b>{{ui.avoidGuide}}</p>
+<p>{{ui.disclaimer}}</p>
 </div></article>
-<noscript>Для перегляду каталогу увімкніть JavaScript.</noscript>
+<noscript>{{ui.noScript}}</noscript>
 </main>
+<script type="application/json" id="labels">{{labels}}</script>
 <script type="application/json" id="data">{{records}}</script>
+<script type="application/json" id="solution-data">{{solutions}}</script>
 <script>{{app.js}}</script>
 </html>

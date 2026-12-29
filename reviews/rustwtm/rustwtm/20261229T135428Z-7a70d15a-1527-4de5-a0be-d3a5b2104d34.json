@@ -6,8 +6,8 @@
   "previous_id": "696787dd-67fc-48c0-a886-0bdf2a672292",
   "project": {
     "repository": "RustWTM/RustWTM",
-    "name": "RustWTM MSI x64 · Аналіз бінарників",
-    "description": "Диспетчер завдань Windows із моніторингом процесів та керуванням ресурсами.",
+    "name": "RustWTM MSI x64 · Binary analysis",
+    "description": "Windows task manager for monitoring processes and managing resources.",
     "category": "system-monitor",
     "tags": [
       "windows",
@@ -31,14 +31,14 @@
   "risk": "medium",
   "coverage": "partial",
   "recommendation": "insufficient_evidence",
-  "summary": "У шести файлах x64 не виявлено переконливих ознак прихованого надсилання даних, стороннього мережевого сервера чи майнінгу. GUI автоматично перевіряє оновлення через GitHub. Служба зберігає локальну історію використання. Встановлення MSI з правами LocalSystem поки варто відкласти.",
+  "summary": "Six x64 files showed no convincing signs of covert transmission, a third-party network server, or mining. The GUI automatically checks GitHub for updates. The service stores local usage history. Defer MSI installation with LocalSystem privileges.",
   "conditions": [],
-  "changes": "Той самий пакет. Поглиблено аналіз шести файлів за допомогою objdump, зіставлення викликів із таблицями імпортів, пошуку рядків ASCII та UTF-16LE і читання метаданих .NET через PEReader. Повторно підтверджено атестацію MSI. Результати OSV не змінилися.",
+  "changes": "Same package. Extended analysis of six files using objdump, call mapping against import tables, ASCII and UTF-16LE string searches, and .NET metadata inspection with PEReader. Reconfirmed the MSI attestation. OSV results were unchanged.",
   "checks": [
     {
       "area": "repository",
       "status": "pass",
-      "result": "У MAINTAINERS.md зазначено OXOGNET OÜ. Переглянуто останні коміти, теги та SECURITY.md. Підтримується останній реліз. Публічних попереджень у GitHub API репозиторію на дату перевірки не знайдено. Тег v0.46.10 відповідає коміту релізу. Пізніші зміни main не включено.",
+      "result": "MAINTAINERS.md names OXOGNET OÜ. Reviewed recent commits, tags, and SECURITY.md. The latest release is supported. The GitHub repository API showed no public advisories on the review date. Tag v0.46.10 matches the release commit. Later main changes are excluded.",
       "refs": [
         "maintainer",
         "security",
@@ -50,7 +50,7 @@
     {
       "area": "source",
       "status": "concern",
-      "result": "Статично переглянуто точки входу GUI та служби, IPC, політики, історію SQLite, конфігурацію AI, Telegram, перевірку оновлень, WiX та інструкції інсталяції. GUI типово перевіряє GitHub. AI вимкнено, ключі захищені DPAPI. Telegram-керування вимагає окремої опції збірки. Служба перевіряє права адміністратора для керування, типово dry_run=true. MSI додає автозапуск служби LocalSystem. Видалення залишає історію та конфігурацію. Таблиці MSI підтверджують системне встановлення в Program Files, зміну PATH, два записи HKLM Software\\RustWTM та ярлик меню «Пуск». ServiceInstall і Wix4ServiceConfig задають автоматичний запуск RustWTM Governor від LocalSystem і перезапуск через 5 секунд після збою. У service.rs передбачено повний контроль SYSTEM і адміністраторів та читання і виконання для Users у каталозі даних. З 7 записів CustomAction шість належать WiX. Сьомий, RustWTMCleanup (3090), запускає wtm-service.exe cleanup під системними правами на кроці 3499 перед RemoveFiles лише при повному видаленні поза оновленням. Код передбачає відновлення плану живлення, зняття блокувань, очищення правил фаєрвола, перенаправлення диспетчера завдань і завдань запуску.",
+      "result": "Statically reviewed GUI and service entry points, IPC, policies, SQLite history, AI configuration, Telegram, update checks, WiX, and installation instructions. The GUI checks GitHub by default. AI is disabled and DPAPI protects keys. Telegram control requires a separate build option. The service checks administrator privileges for control and defaults to dry_run=true. The MSI sets up automatic startup for a LocalSystem service. Uninstallation retains history and configuration. MSI tables confirm system installation in Program Files, a PATH change, two HKLM Software\\RustWTM entries, and a Start menu shortcut. ServiceInstall and Wix4ServiceConfig specify automatic startup of RustWTM Governor as LocalSystem and restart five seconds after failure. In service.rs, SYSTEM and administrators have full control of the data directory and Users have read and execute access. Six of seven CustomAction entries belong to WiX. The seventh, RustWTMCleanup (3090), runs wtm-service.exe cleanup with system privileges at step 3499 before RemoveFiles only on full removal outside upgrades. The code restores the power plan, releases locks, and cleans up firewall rules, Task Manager redirection, and startup tasks.",
       "refs": [
         "installation",
         "service",
@@ -70,7 +70,7 @@
     {
       "area": "dependencies",
       "status": "concern",
-      "result": "OSV перевірено за версіями з обох lock-файлів. Серед 28 пар NuGet збігів немає. Серед 554 записів crates.io є збіги для 13 пакетів. GHSA для glib дублює RustSec. Перелік включає платформозалежні й опосередковані залежності, зокрема glib та zbus, присутність яких у Windows-збірці не доведено. atomic-polyfill 1.0.3 (RUSTSEC-2023-0089) — попередження про припинення супроводу. chrono 0.4.45 (RUSTSEC-2026-0543) — попередження про припинення супроводу. glib 0.18.5 (GHSA-wrw7-89jp-8q8g, RUSTSEC-2024-0429) — виправлення 0.20.0. heapless 0.7.17 (RUSTSEC-2026-0574, RUSTSEC-2026-0575, RUSTSEC-2026-0576, RUSTSEC-2026-0577, RUSTSEC-2026-0578, RUSTSEC-2026-0579, RUSTSEC-2026-0580, RUSTSEC-2026-0581, RUSTSEC-2026-0582) — виправлення 0.9.4. libsqlite3-sys 0.38.2 (RUSTSEC-2026-0459) — виправлення 0.39.0. proc-macro-error 1.0.4 (RUSTSEC-2024-0370) — попередження про припинення супроводу. rustix 1.1.5 (RUSTSEC-2026-0486) — виправлення 1.1.6. serde_json 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659) — виправлення 1.0.156, 1.0.157. url 2.5.8 (RUSTSEC-2026-0592) — виправлення 2.5.9. zbus 5.19.0 (RUSTSEC-2026-0724) — виправлення 5.19.1, 6.9.0. zbus_names 4.3.5 (RUSTSEC-2026-0371) — попередження про припинення супроводу. zvariant 5.15.1 (RUSTSEC-2026-0370) — попередження про припинення супроводу. zvariant_derive 5.15.1 (RUSTSEC-2026-0372) — попередження про припинення супроводу.",
+      "result": "OSV checks covered both lockfiles. No matches among 28 NuGet pairs. Among 554 crates.io entries, 13 packages matched. The glib GHSA duplicates RustSec. The list includes platform-specific and transitive dependencies such as glib and zbus whose presence in the Windows build is unproven. atomic-polyfill 1.0.3 (RUSTSEC-2023-0089) — maintenance discontinued. chrono 0.4.45 (RUSTSEC-2026-0543) — maintenance discontinued. glib 0.18.5 (GHSA-wrw7-89jp-8q8g, RUSTSEC-2024-0429) — fixed in 0.20.0. heapless 0.7.17 (RUSTSEC-2026-0574, RUSTSEC-2026-0575, RUSTSEC-2026-0576, RUSTSEC-2026-0577, RUSTSEC-2026-0578, RUSTSEC-2026-0579, RUSTSEC-2026-0580, RUSTSEC-2026-0581, RUSTSEC-2026-0582) — fixed in 0.9.4. libsqlite3-sys 0.38.2 (RUSTSEC-2026-0459) — fixed in 0.39.0. proc-macro-error 1.0.4 (RUSTSEC-2024-0370) — maintenance discontinued. rustix 1.1.5 (RUSTSEC-2026-0486) — fixed in 1.1.6. serde_json 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659) — fixed in 1.0.156, 1.0.157. url 2.5.8 (RUSTSEC-2026-0592) — fixed in 2.5.9. zbus 5.19.0 (RUSTSEC-2026-0724) — fixed in 5.19.1, 6.9.0. zbus_names 4.3.5 (RUSTSEC-2026-0371) — maintenance discontinued. zvariant 5.15.1 (RUSTSEC-2026-0370) — maintenance discontinued. zvariant_derive 5.15.1 (RUSTSEC-2026-0372) — maintenance discontinued.",
       "refs": [
         "manifest",
         "lock",
@@ -105,7 +105,7 @@
     {
       "area": "pipeline",
       "status": "pass",
-      "result": "CI та Release успішні на тому самому SHA. Тригер push тега. Actions зафіксовано за SHA. Збірка має доступ на читання, Cargo працює з --locked, .NET використовує RestoreLockedMode. Окремі завдання створюють атестацію та публікують файли від github-actions[bot]. Підпис Windows пропущено.",
+      "result": "CI and Release succeeded on the same SHA following a tag push. Actions are pinned by SHA. The build has read access, Cargo uses --locked, and .NET uses RestoreLockedMode. Separate jobs generate the attestation and publish files as github-actions[bot]. Windows signing was skipped.",
       "refs": [
         "workflow",
         "packaging",
@@ -118,7 +118,7 @@
     {
       "area": "artifact",
       "status": "pass",
-      "result": "Обчислений SHA-256 збігся з .sha256 та digest GitHub API. gh attestation verify 2.108.0 підтвердив підписану атестацію для точних байтів, RustWTM/RustWTM, release.yml, refs/tags/v0.46.10 і повного SHA. У підписаній заяві вказано GitHub-hosted runner і запуск 52426206062. У MSI не знайдено імені потоку DigitalSignature. Authenticode видавця не підтверджено. Повторно перевірено атестацію з виключенням self-hosted runners. 7-Zip показав 34 потоки Compound та один вбудований cab1.cab. Усі 20 файлів із CAB побайтово збігаються з відповідниками в ZIP x64, включно з чотирма EXE і двома DLL. Усі 16 наявних записів MsiFileHash збіглися. Окремий Binary.Wix4UtilCA_X64 збігається з wix-ir/utilca.dll-1 у WixToolset.Util.wixext 5.0.2 з NuGet (SHA-256 DLL 7aacd4c18710e9bc4ff2034895a0a0c8f80f21809fb177d520e93f7688216e6d). Переглянуто імпорти та рядки семи PE через objdump і локальне читання байтів. Служба імпортує WinHTTP, CreateProcessW і TerminateProcess. Рядок api.telegram.org відповідає модулю Telegram. У GUI і CLI присутні адреси AI-провайдерів. Це не доказ фактичних з’єднань. У маніфесті wtm-hardware.exe є 181 запис, зокрема LibreHardwareMonitorLib.dll та HidSharp.dll. У таблицях MSI не знайдено окремої дії завантаження стороннього коду. Додатково перевірено шість файлів із CAB. У нативному коді GUI, CLI та служби знайдено GetExtendedTcpTable і GetExtendedUdpTable для читання таблиць. Не виявлено прямих імпортів Winsock для відкриття серверного порту. Переглянуті приклади прив’язки TCP/UDP у net.rs та nettrace.rs містяться в тестах. Не знайдено характерних команд Stratum, адрес відомих пулів із перевіреного набору, явних маркерів RandomX чи завантаження типових CUDA/OpenCL-бібліотек. Відсутність цих індикаторів не виключає прихованої активності.",
+      "result": "Computed SHA-256 matched .sha256 and the GitHub API digest. gh attestation verify 2.108.0 confirmed a signed attestation for the exact bytes, RustWTM/RustWTM, release.yml, refs/tags/v0.46.10, and full SHA. The signed statement identifies a GitHub-hosted runner and run 52426206062. No DigitalSignature stream name was found in the MSI. Publisher Authenticode was not confirmed. Reverified the attestation excluding self-hosted runners. 7-Zip showed 34 Compound streams and one embedded cab1.cab. All 20 CAB files match their x64 ZIP counterparts byte for byte, including four EXEs and two DLLs. All 16 available MsiFileHash entries matched. Binary.Wix4UtilCA_X64 matches wix-ir/utilca.dll-1 in WixToolset.Util.wixext 5.0.2 from NuGet (DLL SHA-256 7aacd4c18710e9bc4ff2034895a0a0c8f80f21809fb177d520e93f7688216e6d). Reviewed seven PE files’ imports and strings using objdump and local byte reads. The service imports WinHTTP, CreateProcessW, and TerminateProcess. The api.telegram.org string corresponds to Telegram. GUI and CLI contain AI provider addresses. These do not establish actual connections. The wtm-hardware.exe manifest has 181 entries including LibreHardwareMonitorLib.dll and HidSharp.dll. No separate third-party code download action appeared in MSI tables. Further reviewed six CAB files. Native GUI, CLI, and service code contains GetExtendedTcpTable and GetExtendedUdpTable for reading tables. No direct Winsock imports for opening a server port were found. The TCP/UDP binding examples reviewed in net.rs and nettrace.rs occur in tests. No characteristic Stratum commands, known pool addresses from the checked set, clear RandomX markers, or typical CUDA/OpenCL library loading were found. Missing indicators cannot exclude hidden activity.",
       "refs": [
         "checksum",
         "download",
@@ -141,9 +141,9 @@
     {
       "area": "source",
       "severity": "medium",
-      "observation": "AI вимкнено за замовчуванням, однак send_command_lines і use_tools типово мають значення true. Після активації та запиту до моделі агент може додавати командні рядки, дані про процеси, з’єднання, автозапуск та історію.",
-      "impact": "Дані потрапляють до обраного провайдера. Передбачене маскування секретів не дає повної гарантії. Введений користувачем текст питання передається як є.",
-      "mitigation": "Залишити AI вимкненим або вимкнути надсилання командних рядків та додаткові інструменти перед використанням. Не вводити секрети.",
+      "observation": "AI is off by default, but send_command_lines and use_tools default to true. After activation and a model request, the agent can include command lines, processes, connections, startup data, and history.",
+      "impact": "Data goes to the selected provider. Secret masking offers limited protection. The user’s question is sent verbatim.",
+      "mitigation": "Keep AI disabled or disable command line sharing and additional tools before use. Never enter secrets.",
       "refs": [
         "ai",
         "ai_request",
@@ -154,9 +154,9 @@
     {
       "area": "source",
       "severity": "low",
-      "observation": "За замовчуванням зберігається 30 днів похвилинної статистики застосунків. Окремо GUI запитує GitHub про релізи.",
-      "impact": "Локальна історія розкриває активність програм і лічильники трафіку. При перевірці релізів GitHub бачить адресу виходу та версію клієнта. Ознак додавання історії до цього GET не знайдено.",
-      "mitigation": "Вимкнути Check for updates automatically, за потреби обрати портативний режим без служби. Вимкнення перевірки не скасовує вже зроблені запити.",
+      "observation": "By default, the service retains 30 days of minute-by-minute application statistics. The GUI separately queries GitHub for releases.",
+      "impact": "Local history reveals application activity and traffic counters. GitHub sees the public IP address and client version during release checks. No evidence indicated that this GET includes history.",
+      "mitigation": "Disable Check for updates automatically. Consider portable mode without the service. Disabling checks cannot undo previous requests.",
       "refs": [
         "history_config",
         "history_schema",
@@ -168,9 +168,9 @@
     {
       "area": "dependencies",
       "severity": "medium",
-      "observation": "У Cargo.lock є serde_json 1.0.154. AI-модуль розбирає відповіді провайдера як JSON.",
-      "impact": "Для цієї версії описано ризик аварійного завершення під час розбору зовнішніх даних. Застосовність до конкретної конфігурації функцій не підтверджено.",
-      "mitigation": "Залишити AI та Telegram вимкненими. Перевірити оновлення serde_json до 1.0.157 або новішої версії.",
+      "observation": "Cargo.lock contains serde_json 1.0.154. The AI module parses provider responses as JSON.",
+      "impact": "This version has a reported crash risk while parsing external data. Applicability to this feature configuration remains unconfirmed.",
+      "mitigation": "Leave AI and Telegram disabled. Check for an upgrade to serde_json 1.0.157 or later.",
       "refs": [
         "provider",
         "ai",
@@ -180,9 +180,9 @@
     {
       "area": "artifact",
       "severity": "low",
-      "observation": "Завдання sign пропущено, реліз опубліковано без підпису видавця Windows.",
-      "impact": "Windows може показати попередження про невідомого видавця. GitHub підтверджує походження перевірених байтів.",
-      "mitigation": "Не вимикати захист Windows. Звіряти файл і атестацію після кожного оновлення.",
+      "observation": "The sign job was skipped. The release lacks a Windows publisher signature.",
+      "impact": "Windows may display an unknown publisher warning. GitHub confirms the provenance of the reviewed bytes.",
+      "mitigation": "Keep Windows protection enabled. Recheck the file and attestation after every update.",
       "refs": [
         "run",
         "readme",
@@ -192,9 +192,9 @@
     {
       "area": "source",
       "severity": "medium",
-      "observation": "MSI запускає службу LocalSystem з автоматичним стартом. Для історії використовується bundled SQLite через libsqlite3-sys 0.38.2.",
-      "impact": "Служба має широкі права. Попередження SQLite стосується відкриття недовірених локальних файлів бази та WAL. Каталог даних обмежено правами доступу, застосовність сценарію не доведено.",
-      "mitigation": "Для моніторингу обрати ZIP. Не підміняти файли історії. Перевірити оновлення libsqlite3-sys до 0.39.0 або новішої версії.",
+      "observation": "The MSI starts an automatic LocalSystem service. History uses bundled SQLite via libsqlite3-sys 0.38.2.",
+      "impact": "The service has extensive privileges. The SQLite advisory concerns opening untrusted local database and WAL files. Access controls restrict the data directory. Applicability remains unproven.",
+      "mitigation": "Use the ZIP for monitoring. Do not replace history files. Check for an upgrade to libsqlite3-sys 0.39.0 or later.",
       "refs": [
         "service",
         "security",
@@ -205,8 +205,8 @@
     }
   ],
   "gaps": [
-    "Статичний аналіз без виконання. Немає вимірювань фактичного трафіку, відкритих портів, навантаження CPU/GPU, дозволів служби й файлів після встановлення. Залишаються неперевіреними відкладені дії та поведінка під час простою.",
-    "Переглянуто вибрані виклики та метадані. Не простежено всі непрямі виклики, динамічні завантаження й кожну збірку серед 181 запису .NET. Збіг із NuGet доводить відповідність копій. Незалежну збірку не виконували."
+    "Static analysis without execution. No measurements of actual traffic, listening ports, CPU/GPU load, or installed service and file permissions. Deferred actions and idle behavior remain unverified.",
+    "Reviewed selected calls and metadata. Coverage excludes some indirect calls, dynamic loads, and assemblies among the 181 .NET entries. NuGet matches confirm copy equivalence. No independent build was performed."
   ],
   "links": {
     "input": "https://github.com/RustWTM/RustWTM",
@@ -300,7 +300,7 @@
     {
       "path": "wtm-service.exe",
       "sha256": "ccf11b50918e98679af853006762845a91ab0f27ad917f7c113981f3d7ae19b2",
-      "result": "Мережевий виклик WinHttpSendRequest (RVA 0x15E574) має серед викликачів обробники Telegram. У коді є вихідне опитування API та надсилання подій, даних процесів і портів до дозволених чатів після налаштування. Telegram типово вимкнений. Для IPC служба створює локальний іменований канал із відхиленням віддалених клієнтів. Стандартна збірка не вмикає telegram-control. Історія програм зберігається в SQLite. Рядок xmrig.exe належить закоментованому прикладу блокування.",
+      "result": "Telegram handlers are among the callers of WinHttpSendRequest (RVA 0x15E574). Code polls the API and sends events, process data, and ports to approved chats after configuration. Telegram is off by default. For IPC, the service creates a local named pipe that rejects remote clients. The standard build omits telegram-control. Application history is stored in SQLite. The xmrig.exe string belongs to a commented blocking example.",
       "refs": [
         "telegram_api",
         "telegram_menu",
@@ -314,7 +314,7 @@
     {
       "path": "rustwtm.exe",
       "sha256": "eb787462ccf0f6ce3e3af564e1d4a396d049297c63a6300e693c03075d5df094",
-      "result": "WinHTTP використовується для запитів до GitHub та інтеграцій. Перевірка релізу на старті й кожні 12 годин використовує GET без тіла, з версією у User-Agent. Пошук через Bing за вибором користувача передає назву процесу браузеру. ReadProcessMemory (RVA 0x1AEBF7) узгоджується з переглядом змінних процесу, MiniDumpWriteDump (0x17DF42) — зі створенням дампа. Цикл GetAsyncKeyState (0x1343C11) відтворює схему winit 0.30.13 для стану клавіш при фокусуванні вікна. Контрольна сума пакета winit звірена з Cargo.lock. Передачі натискань або буфера обміну в мережу не встановлено.",
+      "result": "WinHTTP handles GitHub requests and integrations. Release checks at startup and every 12 hours use a bodyless GET with the version in User-Agent. User-initiated Bing search passes the process name to the browser. ReadProcessMemory (RVA 0x1AEBF7) is consistent with inspecting process variables and MiniDumpWriteDump (0x17DF42) with creating a dump. The GetAsyncKeyState loop (0x1343C11) matches winit 0.30.13 key state handling on window focus. Verified the winit package checksum against Cargo.lock. Network transmission of keystrokes or clipboard data was not established.",
       "refs": [
         "update_timer",
         "update_ui",
@@ -332,7 +332,7 @@
     {
       "path": "wtm.exe",
       "sha256": "7a7e2acf00ee204ddc4cbae7c96c9d538a6039ae5ecffad3356a50bc1641365b",
-      "result": "CryptUnprotectData (RVA 0x18D5A9) оточений повідомленнями про ключ AI-провайдера RustWTM. Аналогічний контекст у GUI. WinHttpSendRequest (0x2D2C52) пов’язаний із модулем AI. CLI перевіряє згоду перед запитом до моделі. Дампи пам’яті доступні окремою командою. MCP працює через stdin/stdout. Рядок xmrig.exe — частина прикладу заборони запуску в конфігурації.",
+      "result": "Messages about the RustWTM AI provider key surround CryptUnprotectData (RVA 0x18D5A9). The GUI has similar context. WinHttpSendRequest (0x2D2C52) relates to the AI module. The CLI checks consent before contacting the model. Memory dumps require a separate command. MCP uses stdin/stdout. The xmrig.exe string is part of an example execution block rule in configuration.",
       "refs": [
         "ai_key",
         "cli_ai",
@@ -345,7 +345,7 @@
     {
       "path": "hardware/wtm-hardware.exe",
       "sha256": "70cd671dcbf88473635406ac4ad613c7d670666f3b41683f1ed1511e0a0d1be0",
-      "result": "Прочитано маніфест single-file і метадані wtm-hardware.dll (192 методи). Виявлено посилання на датчики, PawnIO, реєстр, лічильники PDH та стандартні потоки. У таблиці TypeRef власного модуля немає типів System.Net. Згадки TcpListener і HttpClient є у складі платформи .NET. Підрядок ethash трапляється в назвах на кшталт GetHashCode. Шість сторонніх збірок побайтово збігаються з NuGet — BlackSharp.Core 1.0.7, DiskInfoToolkit 1.1.2, HidSharp 2.6.4, LibreHardwareMonitorLib 0.9.6, Mono.Posix.NETStandard 1.0.0 і RAMSPDToolkit-NDD 1.4.2.",
+      "result": "Read the single-file manifest and wtm-hardware.dll metadata (192 methods). Found references to sensors, PawnIO, the registry, PDH counters, and standard streams. The application module’s TypeRef table has no System.Net types. TcpListener and HttpClient appear in the .NET runtime. The substring ethash occurs in names such as GetHashCode. Six third-party assemblies match NuGet byte for byte — BlackSharp.Core 1.0.7, DiskInfoToolkit 1.1.2, HidSharp 2.6.4, LibreHardwareMonitorLib 0.9.6, Mono.Posix.NETStandard 1.0.0, and RAMSPDToolkit-NDD 1.4.2.",
       "refs": [
         "sensors",
         "nuget",
@@ -356,7 +356,7 @@
     {
       "path": "hardware/MonoPosixHelper.dll",
       "sha256": "a57141b26d6ea3326b165bdcb15ca2bcd34737370f52358e12ffc8df41b92c62",
-      "result": "Повний збіг із runtimes/win-x64/native/MonoPosixHelper.dll у Mono.Posix.NETStandard 1.0.0. У звичайних імпортах не виявлено Winsock або WinHTTP. Поведінку всіх експортованих функцій не досліджено.",
+      "result": "Exact match with runtimes/win-x64/native/MonoPosixHelper.dll in Mono.Posix.NETStandard 1.0.0. No Winsock or WinHTTP in regular imports. Behavior of all exported functions was not examined.",
       "refs": [
         "mono",
         "nuget"
@@ -365,7 +365,7 @@
     {
       "path": "hardware/libMonoPosixHelper.dll",
       "sha256": "b16f77c155a36559a44da32e17e0bf63d899db0bb48c6590bc8eba7bb0ff87a8",
-      "result": "Повний збіг із runtimes/win-x64/native/libMonoPosixHelper.dll у Mono.Posix.NETStandard 1.0.0. У звичайних імпортах не виявлено Winsock або WinHTTP. Поведінку всіх експортованих функцій не досліджено.",
+      "result": "Exact match with runtimes/win-x64/native/libMonoPosixHelper.dll in Mono.Posix.NETStandard 1.0.0. No Winsock or WinHTTP in regular imports. Behavior of all exported functions was not examined.",
       "refs": [
         "mono",
         "nuget"

@@ -2,51 +2,61 @@
 
 > Open source is visible. Trust is verified.
 
-OziTrust — особистий каталог перевірок проєктів з відкритим кодом. Він допомагає вирішити, чи варто встановлювати конкретний реліз і який файл обрати. Окремо оцінюємо поведінку коду та докази того, що завантажений файл зібрано саме з цього коду.
+OziTrust is a personal catalog for finding useful software and deciding whether to install a particular release. Reviews assess source behavior and evidence linking a downloaded file to its source and build.
 
-Каталог охоплює також інструкції для агентів, шаблони, скрипти й документацію. Для них оцінюємо використання конкретного вмісту репозиторію на зафіксованому коміті. Один проєкт може мати окремі звіти для CLI та набору інструкцій.
+The catalog also covers agent instructions, templates, scripts, and documentation at pinned commits. A project can have separate reviews for its CLI and skills.
 
-[Черга та стан роботи для наступного чату](QUEUE.md) · [Інструкції агента](AGENTS.md)
+[Queue](QUEUE.md) · [Context and decisions](CONTEXT.md) · [Agent instructions](AGENTS.md) · [Language policy](docs/adr/0001-repository-language.md)
 
-## Як замовити перевірку
+All repository content is in English. Chat with the owner is in Ukrainian.
 
-Надішли в чат цього проєкту посилання на GitHub, реліз або новину. За бажанням додай версію, ОС, архітектуру та спосіб встановлення. Наприклад, «Перевір <посилання> для macOS arm64, хочу встановити через Homebrew».
+## Queue and solutions
 
-1. Агент знаходить офіційний репозиторій, фіксує версію й коміт. За замовчуванням бере останній стабільний реліз. Якщо платформа невідома, пріоритет мають Windows x64 та macOS arm64.
-2. За [інструкцією перевірки](AGENTS.md) агент аналізує код, залежності, збірку, публікацію та походження вибраного файлу.
-3. У чаті ти отримуєш рекомендацію, головні ризики, прогалини та посилання на звіт. У репозиторії залишається JSON-запис з датою, моделлю, доказами й оцінкою.
+Send a link to queue a task. Ask for the backlog to see pending reviews and indexing tasks, with deferred work listed separately. The [backlog skill](.agents/skills/ozitrust-backlog/SKILL.md) reads local records without changing them.
 
-Можна також надати конкретний бінарник або пряме посилання на нього. Агент статично дослідить його вміст за [методикою LeanREA для OziTrust](docs/leanrea/README.md) без запуску та передачі стороннім сканерам. У висновку окремо зазначить докази походження, ознаки можливої шкідливої поведінки та межі аналізу.
+Explicitly request a review of a named item, the next task, or the active queue to start work. Name any paused or deferred task you want to resume.
 
-## Як читати оцінку
+Ask for a use case overview to add a card to the [solutions index](solutions.json). Search [Solutions](site/index.html#solutions) by task, name, or tag. Stable IDs support future integrations. A card alone carries no security recommendation.
 
-| Рекомендація | Що робити |
+## Request a review
+
+For example, ask to review a link for macOS arm64 via Homebrew. Version, platform, and installation method are optional.
+
+1. The agent identifies the official repository, version, and commit. Defaults are the latest stable release and available Windows x64 and macOS arm64 builds.
+2. Following the [review instructions](AGENTS.md), the agent examines code, dependencies, build, publication, and file provenance.
+3. The chat response includes a recommendation, main risks, gaps, and links. The repository stores a JSON record of the date, model, evidence, and assessment.
+
+You can request a review of a specific binary or direct file link. The [LeanREA procedure](docs/leanrea/README.md) covers static inspection without execution or submission to external scanners. Results distinguish provenance, signs of malicious behavior, and coverage limits.
+
+## Recommendations
+
+| Recommendation | Action |
 | --- | --- |
-| Можна використовувати | Дотримуватися зазначеного сценарію, коміту та шляхів або SHA-256 окремого файла. |
-| З обмеженнями | Спершу виконати наведені у звіті умови, наприклад вимкнути необов’язкову інтеграцію. |
-| Відкласти рішення | Відкласти використання до отримання відсутніх доказів. |
-| Уникати | Не використовувати цей варіант через виявлений суттєвий ризик. |
+| Recommended | Use the reviewed scenario, commit and paths, or exact file SHA-256. |
+| Conditional | Meet the report conditions first, such as disabling an optional integration. |
+| Defer decision | Wait for the missing evidence. |
+| Avoid | Do not use this target because of significant risk or a confirmed mismatch. |
 
-Оцінка ризику та повнота перевірки відображаються окремо. Навіть сприятливий висновок не гарантує безпеки. Заміна файлу під тим самим тегом потребує нової перевірки.
+Risk and coverage are separate. A favorable finding cannot guarantee safety. Replacing a file under the same tag requires a new review.
 
-## Каталог
+## Browse the catalog
 
-Відкрий [site/index.html](site/index.html) у браузері з увімкненим JavaScript. Файл містить увесь портал і дані звітів. Для перегляду не потрібні сервер, інтернет або встановлення залежностей. Щоб розмістити каталог на Synology, достатньо скопіювати цей файл у каталог вебсервера з відповідними правами доступу. Кожен, хто має доступ до HTML, може прочитати всі включені звіти.
+Open [site/index.html](site/index.html) with JavaScript enabled. It contains the entire portal and its data and works offline without a server or installed dependencies. To host on Synology, copy it to a web server directory with appropriate permissions. Anyone with access to the HTML can read every included report.
 
-- Натисни картку рекомендації, щоб відфільтрувати записи. Повторне натискання знімає цей фільтр. Лічильники показують загальні підсумки.
-- Пошук працює за назвою, репозиторієм, описом, категорією, тегами та версією. Слова можна поєднувати в довільному порядку.
-- У «Фільтрах» поєднуй категорію, ОС, архітектуру, канал, рекомендацію, ризик, походження, модель і діапазон дат UTC включно.
-- Кожен репозиторій має один рядок. Картки рекомендацій рахують звіти. Фільтри залишають проєкти з відповідними звітами й оновлюють підсумки в рядках. Натисни проєкт, щоб побачити всі його перевірки за версіями й платформами, незалежно від фільтрів. Натисни перевірку, щоб відкрити докази й прогалини. Кожен звіт має адресу `site/index.html#review/<id>`. Повернення до каталогу зберігає вибрані фільтри.
+- Select a recommendation card to filter reviews. Select it again to clear that filter. Card counts show overall totals.
+- Search by name, repository, description, category, tags, or version. Combine words in any order.
+- Combine filters for category, OS, architecture, channel, recommendation, risk, provenance, model, and inclusive UTC date range.
+- Each repository has one row showing totals for matching reviews. Open a project to view all versions and platforms regardless of filters. Open a review at `site/index.html#review/<id>` to inspect evidence and gaps. Returning to the catalog preserves filters.
 
-## Оновлення каталогу
+## Update the catalog
 
-Потрібен Python 3.10 або новіший. Збережи новий JSON у `reviews/` за [форматом звіту](AGENTS.md#формат-звіту). Попередні записи залишай для історії. З кореня репозиторію виконай
+Use Python 3.10 or newer. Save new JSON files under `reviews/` using the [report format](AGENTS.md#report-format). Retain earlier records. Run these commands from the repository root.
 
 ```sh
 python3 build.py
 python3 -B -m unittest discover -s tests
 ```
 
-Генератор перевіряє записи та збирає `site/index.html` із шаблонів у `portal/`. Після перебудови онови вкладку браузера. Тести використовують синтетичні звіти в тимчасовому каталозі.
+The generator validates records and builds `site/index.html` from `portal/`. Refresh the browser after rebuilding. Tests use synthetic reports in temporary directories.
 
-Автоматичне відстеження релізів, ізольовані збірки та порівняння з офіційними файлами залишаються планами на наступні етапи.
+Automatic release tracking, isolated builds, and comparisons with official files remain future work.

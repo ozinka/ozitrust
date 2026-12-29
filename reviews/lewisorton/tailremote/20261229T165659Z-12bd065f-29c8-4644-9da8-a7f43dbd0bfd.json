@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "id": "12bd065f-29c8-4644-9da8-a7f43dbd0bfd",
+  "reviewed_at": "2026-12-29T16:56:59Z",
+  "model": "unknown",
+  "previous_id": null,
+  "project": {
+    "repository": "lewisorton/tailremote",
+    "name": "TailRemote",
+    "description": "Host for remote desktop control from a browser over Tailscale or a local network. Supports WebRTC, file transfers, and clipboard synchronization.",
+    "category": "remote-desktop",
+    "tags": [
+      "remote-access",
+      "screen-sharing",
+      "file-transfer"
+    ]
+  },
+  "target": {
+    "version": "v2.5.1",
+    "commit": "28e6ea60d7825843161a8447ddccc0a96d4c4b8b",
+    "channel": "github-release",
+    "os": "macos",
+    "arch": "arm64",
+    "artifact": "TailRemote-2.5.1-arm64.zip",
+    "sha256": "b4f7c078cc2a1cf215716d81587f24fb51bdbf5b9bee63069aad94ed737657d1",
+    "provenance": "verified"
+  },
+  "risk": "medium",
+  "coverage": "partial",
+  "recommendation": "insufficient_evidence",
+  "summary": "The host allows unattended remote control within the access granted by Tailscale. Reviewed modules and ZIP contents showed no signs of covert data theft or mining. Defer installation pending dependency checks and an explanation of the macOS test failure.",
+  "conditions": [],
+  "changes": null,
+  "checks": [
+    {
+      "area": "repository",
+      "status": "pass",
+      "result": "Verified the tag via GitHub commits. Six releases from v2.3.0 to v2.5.1 list LewisOrton and github-actions[bot]. SECURITY.md describes trust boundaries. The author corrected the HTTP description after #61 and dismissed an antivirus alert in #191 without an independent assessment. GHSA-jf8j-f946-vph2 affects Linux before 2.3.0.",
+      "refs": [
+        "history",
+        "commit",
+        "policy",
+        "incident",
+        "http",
+        "advisory"
+      ]
+    },
+    {
+      "area": "source",
+      "status": "concern",
+      "result": "By default, Tailscale Serve forwards HTTPS requests on port 7443 to the local host. ACLs and node sharing govern access without per-session approval. The browser creates a WebRTC connection with empty iceServers. A connected client can view the screen, send input, and exchange files and clipboard data. Stop the host and revoke node access to end access. Optional Direct Mode uses HTTP, a token in the URL, and a cookie. Background requests for latest.json at updates.tailremote.com expose the IP address and HTTP metadata. To block them, restrict outbound access to the domain and track releases manually. Downloaded updates undergo signature checks. App.swift schedules update checks after six seconds and daily thereafter. Server.swift verifies request origin through the local proxy. DirectNetwork.swift stores settings including the token in settings.json. Login startup and Remote Unlock are separate. Remote Unlock registers a root LaunchDaemon via SMAppService with a local input.sock and unregisters it when disabled.",
+      "refs": [
+        "host",
+        "policy",
+        "web",
+        "auth",
+        "direct",
+        "settings",
+        "update",
+        "verify",
+        "service",
+        "serve"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "status": "concern",
+      "result": "Reviewed the manifest, TailRTC, DTLS, and the minimal Mbed TLS 3.6.4 build script with a pinned SHA-256. The configuration includes TLS 1.2, DTLS, and X.509. OSV and GitHub Advisory Database list CVE-2026-25833 in IPv6 address parsing, fixed in 3.6.6. Use of the affected function in this configuration remains unconfirmed. No separate SBOM appeared among release assets.",
+      "refs": [
+        "manifest",
+        "deps",
+        "tls",
+        "dtls",
+        "mbedOSV",
+        "mbedGHSA"
+      ]
+    },
+    {
+      "area": "pipeline",
+      "status": "concern",
+      "result": "Both workflow_dispatch Release runs succeeded at the tag SHA. release.yml pins checkout, transfer, and attestation actions by SHA. macOS uses an Mbed TLS cache, a certificate from secrets, and notarytool. The publishing step has write access and attests available files. Windows supports external signing and manual additions to a draft. CI Checks exited with code 1 in Run macOS HostHTTPServerTests after Mbed TLS built successfully. The subsequent contract test was skipped.",
+      "refs": [
+        "workflow",
+        "publish",
+        "run",
+        "other",
+        "ci",
+        "runs"
+      ]
+    },
+    {
+      "area": "artifact",
+      "status": "pass",
+      "result": "ZIP SHA-256 matches the GitHub API and SHA256SUMS.txt. Reviewed inventory, sizes, headers, imports, strings, and Web/app.js. github-actions[bot] uploaded the ZIP. Rechecked the attestation payload for this digest, release.yml on main, the tag SHA, and run 52005686397. The previous stage recorded successful gh attestation verify and codesign --verify --deep --strict checks for identical bytes, signed by Red Dawn Digital LLC (SM85ZMALZ9). The Team ID matches CodeDirectory. Size 790576 bytes. Custom static Python header parsing without execution.",
+      "refs": [
+        "file",
+        "metadata",
+        "sums",
+        "attestation",
+        "publisher",
+        "run"
+      ]
+    }
+  ],
+  "binaries": [
+    {
+      "path": "TailRemote.app/Contents/MacOS/TailRemote",
+      "sha256": "2d1188966292d9b170cbd153fe9f36161ef5cba6a20fedc515322ea04b3ff667",
+      "result": "Mach-O arm64 SM85ZMALZ9  CoreGraphics,Foundation,Security,CoreFoundation,libSystem.B.dylib. Strings — tailscale, 17581, 7443, /api/, clipboard, osascript. Static indicators only. Runtime calls were not confirmed.",
+      "refs": [
+        "file",
+        "metadata"
+      ]
+    },
+    {
+      "path": "TailRemote.app/Contents/Resources/Web/app.js",
+      "sha256": "b32455dbcbddc8523897d6db7129ce10e6615cb300c22acded90cbaba8a278b9",
+      "result": "Minified JS. RTCPeerConnection with iceServers:[], /offer and /api/ routes, clipboard, and localStorage. SHA-256 matches across both ZIPs. Full module equivalence after minification remains unproven.",
+      "refs": [
+        "file",
+        "web"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "area": "source",
+      "severity": "medium",
+      "observation": "A client allowed to access Serve can start a session without a host prompt. Direct Mode sends the token and signaling over HTTP.",
+      "impact": "Broad ACLs or token interception on an untrusted network could expose the desktop.",
+      "mitigation": "Restrict ACLs to specific devices, disable Direct Mode and Remote Unlock, and revoke old tokens.",
+      "refs": [
+        "policy",
+        "auth",
+        "direct",
+        "service"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "severity": "medium",
+      "observation": "The script pins Mbed TLS 3.6.4 within the affected range of CVE-2026-25833.",
+      "impact": "Using the affected function could corrupt memory. Applicability to this binary is unknown.",
+      "mitigation": "Confirm the components with the publisher and switch to a release with a patched library.",
+      "refs": [
+        "deps",
+        "tls",
+        "mbedGHSA"
+      ]
+    }
+  ],
+  "gaps": [
+    "Static analysis without execution. Actual traffic, all execution paths, removal leftovers, and the complete repository ownership history were outside scope. Further verification requires isolated observations and ownership records.",
+    "GitHub required authorization for CI logs. The test error text is needed. The Node.js warning does not establish the cause.",
+    "A full SBOM, transitive and build component versions, and a linker map are needed to assess reachability of the affected Mbed TLS code.",
+    "gh and codesign were unavailable on Windows. Cryptographic verification of the attestation and signature relies on the previous stage for the same SHA-256."
+  ],
+  "links": {
+    "input": "https://github.com/LewisOrton/tailremote",
+    "repository": "https://github.com/LewisOrton/tailremote",
+    "release": "https://github.com/LewisOrton/tailremote/releases/tag/v2.5.1",
+    "history": "https://github.com/LewisOrton/tailremote/releases",
+    "commit": "https://github.com/LewisOrton/tailremote/commit/28e6ea60d7825843161a8447ddccc0a96d4c4b8b",
+    "file": "https://github.com/LewisOrton/tailremote/releases/download/v2.5.1/TailRemote-2.5.1-arm64.zip",
+    "metadata": "https://api.github.com/repos/LewisOrton/tailremote/releases/tags/v2.5.1",
+    "attestation": "https://api.github.com/repos/LewisOrton/tailremote/attestations/sha256:b4f7c078cc2a1cf215716d81587f24fb51bdbf5b9bee63069aad94ed737657d1",
+    "runs": "https://api.github.com/repos/LewisOrton/tailremote/actions/runs?head_sha=28e6ea60d7825843161a8447ddccc0a96d4c4b8b",
+    "advisory": "https://github.com/LewisOrton/tailremote/security/advisories/GHSA-jf8j-f946-vph2",
+    "incident": "https://github.com/LewisOrton/tailremote/issues/191",
+    "http": "https://github.com/LewisOrton/tailremote/issues/61",
+    "ci": "https://github.com/LewisOrton/tailremote/actions/runs/52005078065/job/160796230799",
+    "run": "https://github.com/LewisOrton/tailremote/actions/runs/52005686397",
+    "other": "https://github.com/LewisOrton/tailremote/actions/runs/52005144593",
+    "sums": "https://github.com/LewisOrton/tailremote/releases/download/v2.5.1/SHA256SUMS.txt",
+    "mbedOSV": "https://osv.dev/vulnerability/CVE-2026-25833",
+    "mbedGHSA": "https://github.com/advisories/GHSA-jr87-qch5-gjc6",
+    "policy": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/SECURITY.md#L5-L17",
+    "publisher": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/SKILL.md#L8",
+    "web": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/web/session.js#L260-L300",
+    "workflow": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/.github/workflows/release.yml#L88-L216",
+    "publish": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/.github/workflows/release.yml#L487-L606",
+    "tls": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/tailrtc/third_party/mbedtls_tailrtc_config.h#L89-L110",
+    "dtls": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/tailrtc/src/dtls.c#L345-L460",
+    "deps": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/tailrtc/scripts/build_mbedtls_min.sh#L9-L55",
+    "host": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/App.swift#L180-L201",
+    "auth": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/Server.swift#L324-L351",
+    "direct": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/DirectNetwork.swift#L232-L244",
+    "service": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/Platform/PrivilegedInputDaemon.swift#L8-L26",
+    "update": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/Updater.swift#L110-L129",
+    "verify": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/UpdaterInstall.swift#L223-L251",
+    "settings": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/DirectNetwork.swift#L460-L548",
+    "serve": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Sources/TailRemote/TSAccess.swift#L7-L18",
+    "manifest": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/macos/Package.swift#L1-L42"
+  }
+}

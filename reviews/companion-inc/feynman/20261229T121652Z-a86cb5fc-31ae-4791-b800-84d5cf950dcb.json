@@ -7,7 +7,7 @@
   "project": {
     "repository": "Companion-Inc/feynman",
     "name": "Feynman CLI",
-    "description": "AI-агент для пошуку наукових праць, аналізу публікацій і дослідницьких завдань.",
+    "description": "AI agent for finding research papers, analyzing publications, and carrying out research tasks.",
     "category": "cli",
     "tags": [
       "research",
@@ -30,14 +30,14 @@
   "risk": "medium",
   "coverage": "partial",
   "recommendation": "insufficient_evidence",
-  "summary": "Відкладіть встановлення до перевірки конкретного пакета. CLI працює з оболонкою й телеметрією. У двох транзитивних залежностях є дев’ять відомих попереджень.",
+  "summary": "Defer installation until the specific package has been reviewed. The CLI uses the shell and telemetry. Two transitive dependencies have nine known advisories.",
   "conditions": [],
   "changes": null,
   "checks": [
     {
       "area": "repository",
       "status": "pass",
-      "result": "GitHub перенаправляє стару адресу до Companion-Inc/feynman. Тег v0.5.92 відповідає коміту Advait Paliwal від 28.12.2026 з перевіреним GitHub підписом. Реліз опублікував github-actions[bot]. На дату огляду API публічних попереджень репозиторію повернув порожній список.",
+      "result": "GitHub redirects the old URL to Companion-Inc/feynman. Tag v0.5.92 points to Advait Paliwal’s December 28, 2026 commit with a GitHub-verified signature. github-actions[bot] published the release. The public repository advisory API returned an empty list on the review date.",
       "refs": [
         "input",
         "repository",
@@ -49,7 +49,7 @@
     {
       "area": "source",
       "status": "concern",
-      "result": "Оглянуто запуск через src/index.ts, перевірку версії Node, конфігурацію PostHog, використання Bash, auth.json і документацію з оновлення та видалення. CLI може виконувати команди. Видалення програми та даних сесій — окремі дії.",
+      "result": "Reviewed startup through src/index.ts, the Node version check, PostHog configuration, Bash usage, auth.json, and update and removal documentation. The CLI can execute commands. Removing the program and deleting session data are separate operations.",
       "refs": [
         "entry",
         "runtime",
@@ -61,7 +61,7 @@
     {
       "area": "dependencies",
       "status": "concern",
-      "result": "Порівняно package.json і package-lock.json. Для 411 записів залежностей (382 назви) виконано запити OSV і npm за зафіксованими версіями. Дев’ять збігів через pi-web-access 0.49.0. У lock-файлі позначено інсталяційні скрипти esbuild, fsevents і protobufjs.",
+      "result": "Compared package.json and package-lock.json. Queried OSV and npm for 411 pinned dependency entries (382 names). Nine matches came through pi-web-access 0.49.0. The lockfile flags install scripts for esbuild, fsevents, and protobufjs.",
       "refs": [
         "lock",
         "manifest",
@@ -72,7 +72,7 @@
     {
       "area": "pipeline",
       "status": "pass",
-      "result": "Запуск Publish and Release з події push до main успішний на тому самому SHA. Основні GitHub Actions закріплені за SHA. Workflow розділяє збірку, публікацію npm з --provenance та створення GitHub Release. Це спостереження за конфігурацією й статусом запуску.",
+      "result": "Publish and Release succeeded on a push to main at the same SHA. Core GitHub Actions are pinned by SHA. The workflow separates building, publishing to npm with --provenance, and creating a GitHub Release. This observation covers configuration and run status.",
       "refs": [
         "workflow",
         "run",
@@ -82,7 +82,7 @@
     {
       "area": "artifact",
       "status": "unknown",
-      "result": "Реліз містить п’ять архівів і SHA256SUMS. Unix-інсталятор порівнює хеш з файлом того самого релізу. Підпис і атестацію конкретного пакета незалежно не перевірено.",
+      "result": "The release contains five archives and SHA256SUMS. The Unix installer compares the hash with a file from the same release. The specific package signature and attestation were not independently verified.",
       "refs": [
         "release",
         "installer",
@@ -94,9 +94,9 @@
     {
       "area": "dependencies",
       "severity": "medium",
-      "observation": "css-what 6.2.2 (3 GHSA) і domutils 3.2.2 (6 GHSA) внесені до винятків npm-аудиту. Для domutils GHSA-42h4-gpjh-8xhf і GHSA-67qx-9g9r-35qr мають рівень high.",
-      "impact": "Обробка складних зовнішніх документів може виснажити ресурси або перервати роботу обробника. Серйозність для самого CLI попередня, застосовність не підтверджена.",
-      "mitigation": "Перевірити оновлений ланцюг залежностей з css-what від 8.1.0 і domutils від 4.1.0.",
+      "observation": "npm audit exceptions include css-what 6.2.2 (3 GHSAs) and domutils 3.2.2 (6 GHSAs). GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr for domutils have high severity.",
+      "impact": "Processing complex external documents may exhaust resources or interrupt the parser. Severity for the CLI is provisional because applicability remains unconfirmed.",
+      "mitigation": "Check an updated dependency chain with css-what 8.1.0 or later and domutils 4.1.0 or later.",
       "refs": [
         "exceptions",
         "lock",
@@ -114,18 +114,18 @@
     {
       "area": "source",
       "severity": "low",
-      "observation": "PostHog типово активний. Заявлені поля включають назви інструментів, моделі, лічильники токенів і помилки.",
-      "impact": "Метадані використання передаються зовнішньому сервісу.",
-      "mitigation": "Перед запуском установіть FEYNMAN_TELEMETRY=off. Це не вимикає запити до провайдера моделі.",
+      "observation": "PostHog is active by default. Documented fields include tool names, models, token counts, and errors.",
+      "impact": "Usage metadata goes to an external service.",
+      "mitigation": "Set FEYNMAN_TELEMETRY=off before startup. Requests to the model provider remain enabled.",
       "refs": [
         "telemetry"
       ]
     }
   ],
   "gaps": [
-    "Платформу й канал не вказано. П’ять архівів і npm-пакет не завантажувалися. Для обраної цілі потрібні хеш і перевірка походження.",
-    "Статичний огляд вибірковий. Не перевірено всі розширення, мережеві потоки, дозволи під час виконання, повні логи CI та історію зміни власників.",
-    "Не встановлено, чи досяжні проблемні функції в робочому сценарії. Потрібна перевірка фактичного дерева залежностей вибраного пакета."
+    "No platform or channel was specified. The five archives and npm package were not downloaded. The selected target needs a hash and provenance verification.",
+    "Selective static review. Coverage excludes some extensions, network flows, runtime permissions, full CI logs, and ownership history.",
+    "Reachability of affected functions in normal use remains unknown. Check the actual dependency tree of the selected package."
   ],
   "links": {
     "input": "https://github.com/advaitpaliwal/feynman",

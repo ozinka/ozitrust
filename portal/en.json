@@ -94,7 +94,7 @@
   "lastReview": "Latest review",
   "empty": "The catalog is empty",
   "submit": "Send a GitHub or news link to the OziTrust chat to queue it.",
-  "firstReview": "Request a review to add the first report here.",
+  "firstReview": "Add a repository to create its project card.",
   "guideTitle": "Review methodology",
   "what": "What we check",
   "scopeGuide": "For a specific commit, we examine project history, code behavior, dependencies, and the release process. For each distribution file, we check SHA-256 and evidence linking it to the build.",
@@ -107,5 +107,12 @@
   "disclaimer": "Each conclusion applies only to the specified version and target on the review date. Later releases require a separate assessment.",
   "noScript": "Enable JavaScript to view the catalog.",
   "versionPrefix": "Versions — ",
-  "reviewPrefix": "Reviews — "
+  "reviewPrefix": "Reviews — ",
+  "imageSource": "View original",
+  "close": "Close",
+  "preview": "Enlarge preview",
+  "unreviewed": "Not reviewed",
+  "noReports": "No security review yet. No risk rating or recommendation has been assigned.",
+  "reviewState": "Review status",
+  "hasReviews": "Has reviews"
 }

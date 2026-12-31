@@ -1,6 +1,61 @@
 {
-  "companion-inc/feynman": "AI agent and skills for finding scientific papers, analyzing articles, and planning experiments.",
-  "rustwtm/rustwtm": "Windows task manager that shows resource usage history and limits CPU and memory use by individual applications.",
-  "lewisorton/tailremote": "Host for remote desktop control from a browser over Tailscale or a local network. Supports WebRTC, file transfers, and clipboard synchronization.",
-  "rustdesk/rustdesk": "Remote desktop client and host with file transfer, clipboard sharing, and support for self-hosted rendezvous and relay servers."
+  "fursonek/smooth": {
+    "repository": "fursonek/smooth",
+    "name": "Smooth",
+    "description": "A Windows 11 desktop bar with a home panel, Start menu and window switcher.",
+    "image": "smooth.webp",
+    "source": "https://github.com/fursonek/smooth/blob/0b93af734ee2cc3ff02f89d10e24eb874bd22107/docs/images/banner.webp",
+    "added": "2026-12-30",
+    "platforms": [
+      "windows"
+    ]
+  },
+  "huhdept/winrust": {
+    "repository": "HuhDept/WinRust",
+    "name": "WinRust",
+    "description": "A Windows shell replacement with a taskbar, file manager, NTFS search, task manager and disk cleaner.",
+    "image": "winrust.webp",
+    "source": "https://github.com/HuhDept/WinRust/blob/908345306d8080e9c132ffee032c79c07e652a89/docs/screenshots/taskbar.webp",
+    "added": "2026-12-30",
+    "platforms": [
+      "windows"
+    ]
+  },
+  "companion-inc/feynman": {
+    "repository": "Companion-Inc/feynman",
+    "name": "Feynman",
+    "description": "AI agent and skills for finding scientific papers, analyzing articles, and planning experiments.",
+    "image": "feynman.png",
+    "source": "https://github.com/Companion-Inc/feynman/blob/3e3d6e558b3533ad91785dcd4b45514f71435c7b/assets/hero.png"
+  },
+  "rustwtm/rustwtm": {
+    "repository": "RustWTM/RustWTM",
+    "name": "RustWTM",
+    "description": "Windows task manager that shows resource usage history and limits CPU and memory use by individual applications.",
+    "image": "rustwtm.png",
+    "source": "https://github.com/RustWTM/RustWTM/blob/ca969d19cb1f53842c38c15b9c9980de6813bfa4/screenshots/overview.png"
+  },
+  "lewisorton/tailremote": {
+    "repository": "LewisOrton/tailremote",
+    "name": "TailRemote",
+    "description": "Host for remote desktop control from a browser over Tailscale or a local network. Supports WebRTC, file transfers, and clipboard synchronization.",
+    "image": "tailremote.jpg",
+    "source": "https://github.com/LewisOrton/tailremote/blob/28e6ea60d7825843161a8447ddccc0a96d4c4b8b/docs/assets/social-preview.jpg"
+  },
+  "rustdesk/rustdesk": {
+    "repository": "rustdesk/rustdesk",
+    "name": "RustDesk",
+    "description": "Remote desktop client and host with file transfer, clipboard sharing, and support for self-hosted rendezvous and relay servers.",
+    "image": "rustdesk.png",
+    "source": "https://github.com/rustdesk/rustdesk/assets/28412477/db82d4e7-c4bc-4823-8e6f-6af7eadf7651"
+  },
+  "cyriltovena/leech": {
+    "repository": "cyriltovena/leech",
+    "name": "Leech",
+    "description": "Native macOS disk explorer for finding large files and reviewing build caches.",
+    "added": "2026-12-30",
+    "platforms": [
+      "macos"
+    ]
+  }
 }

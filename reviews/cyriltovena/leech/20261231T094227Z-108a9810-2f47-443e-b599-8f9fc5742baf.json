@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "108a9810-2f47-443e-b599-8f9fc5742baf",
+  "reviewed_at": "2026-12-31T09:42:27Z",
+  "model": "gpt-6.1-terra",
+  "previous_id": null,
+  "project": {
+    "repository": "cyriltovena/leech",
+    "name": "Leech macOS universal app",
+    "description": "Disk explorer and cleanup utility for macOS.",
+    "category": "disk-utility",
+    "tags": [
+      "macos",
+      "disk",
+      "cleanup"
+    ]
+  },
+  "target": {
+    "version": "v0.1.11",
+    "commit": "02898b0a7dcc8a77879b403d59fce06b1958830a",
+    "channel": "github-release",
+    "os": "macos",
+    "arch": "universal",
+    "artifact": "leech-0.1.11-macos-universal-app.tar.gz",
+    "sha256": "25ce78cffc93a76b53319ad21fcf60950aa94858bafb35fbbdb690011015bac7",
+    "provenance": "unverified"
+  },
+  "risk": "medium",
+  "coverage": "partial",
+  "recommendation": "insufficient_evidence",
+  "summary": "Static inspection found GitHub update and optional worktree requests, an optional login agent, and user-initiated moves to Trash. No clear indicators of covert exfiltration or mining were found in inspected strings and code. Build provenance remains unverified.",
+  "conditions": [],
+  "changes": null,
+  "checks": [
+    {
+      "area": "repository",
+      "status": "pass",
+      "result": "Latest stable v0.1.11 resolves to the reviewed commit. GitHub public advisories returned an empty list.",
+      "refs": [
+        "repository",
+        "release",
+        "commit"
+      ]
+    },
+    {
+      "area": "source",
+      "status": "concern",
+      "result": "Reviewed main, worktrees, update and macOS menu code. Trash invokes /usr/bin/trash after validation. Online worktree review calls gh api using repository slug and commit. Optional login uses SMAppService.",
+      "refs": [
+        "main.blood",
+        "worktrees.blood",
+        "packaging/menu.m"
+      ]
+    },
+    {
+      "area": "dependencies",
+      "status": "unknown",
+      "result": "Lock pins Blood 0.0.25 commit 427981f4 and transfusion 0.1.0-alpha.9 commit 733e2504 with BLAKE3 hashes. These nonstandard ecosystems were not comprehensively checked against advisory databases.",
+      "refs": [
+        "package.blood",
+        "package.lock"
+      ]
+    },
+    {
+      "area": "pipeline",
+      "status": "unknown",
+      "result": "The documented macOS release process uses a local Apple Silicon build and manual release attachments. No independent attestation or matching CI run was established.",
+      "refs": [
+        "README.md",
+        "scripts/release-macos.sh",
+        "release"
+      ]
+    },
+    {
+      "area": "artifact",
+      "status": "concern",
+      "result": "Archive SHA-256 matches SHA256SUMS published alongside the release. GitHub attestation verification returned HTTP 404. The universal Mach-O links Apple system frameworks, has an ad hoc signature without publisher identity, and includes a LaunchAgent plist. Imported NSURLSession, process spawning and unlink APIs and selected strings were inspected. This does not establish execution paths.",
+      "refs": [
+        "release",
+        "package.blood",
+        "packaging/menu.m"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "area": "artifact",
+      "severity": "medium",
+      "observation": "The application is ad hoc signed and not notarized, and no matching build attestation was found.",
+      "impact": "Publisher identity and correspondence of downloaded bytes to source are not independently established.",
+      "mitigation": "Defer use until provenance can be independently verified. Do not bypass macOS protections.",
+      "refs": [
+        "release",
+        "README.md"
+      ]
+    },
+    {
+      "area": "source",
+      "severity": "medium",
+      "observation": "The application can move selected files to Trash and optionally register a login agent.",
+      "impact": "Incorrect cleanup selection may move useful data. Login registration persists the menu helper.",
+      "mitigation": "Review paths before confirmation and leave Start at login disabled unless required.",
+      "refs": [
+        "main.blood",
+        "packaging/menu.m",
+        "README.md"
+      ]
+    }
+  ],
+  "gaps": [
+    "No execution, traffic capture, full disassembly, independent rebuild, or comprehensive third-party dependency advisory analysis was performed. The update library implementation and network payloads were not independently traced. Absence of a match in inspected strings is not proof of absence."
+  ],
+  "links": {
+    "repository": "https://github.com/cyriltovena/leech",
+    "release": "https://github.com/cyriltovena/leech/releases/tag/v0.1.11",
+    "commit": "https://github.com/cyriltovena/leech/commit/02898b0a7dcc8a77879b403d59fce06b1958830a",
+    "main.blood": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/main.blood",
+    "worktrees.blood": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/worktrees.blood",
+    "updates.blood": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/updates.blood",
+    "package.lock": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/package.lock",
+    "package.blood": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/package.blood",
+    "README.md": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/README.md",
+    "packaging/menu.m": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/packaging/menu.m",
+    "packaging/updates.m": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/packaging/updates.m",
+    "scripts/release-macos.sh": "https://github.com/cyriltovena/leech/blob/02898b0a7dcc8a77879b403d59fce06b1958830a/scripts/release-macos.sh"
+  },
+  "binaries": [
+    {
+      "path": "Leech.app/Contents/MacOS/Leech",
+      "sha256": "1dd49044f9eef538dd1c27b3e06734eca30d8bc1f1cf4e189ae4722e49f41baa",
+      "result": "Universal x86_64 and arm64 Mach-O. Inspected otool linked libraries, nm undefined imports, ASCII strings, signature metadata, and packaged LaunchAgent. NSURLSession, posix_spawnp and unlink are present. No clear mining or credential-stealing indicators were observed in the inspected strings; complete control flow and network behavior remain unverified.",
+      "refs": [
+        "package.blood",
+        "README.md"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 """Build the offline OziTrust catalog with Python 3.10+."""
+import base64
 import json
 import re
 from html import escape
@@ -101,11 +102,39 @@ def load_solutions(root):
     return items
 
 
+def load_projects(root):
+    path = root / 'projects.json'
+    cards = json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
+    require(isinstance(cards, dict), 'projects')
+    for key, card in cards.items():
+        require(re.fullmatch(r'[a-z0-9_.-]+/[a-z0-9_.-]+', key), 'project key')
+        if isinstance(card, str):
+            card = cards[key] = dict(repository=key, description=card)
+        require(isinstance(card, dict) and card['repository'].lower() == key, 'repository')
+        require(isinstance(card['description'], str) and card['description'].strip(), 'description')
+        require(strings(card.get('platforms', [])), 'platforms')
+        if 'added' in card:
+            datetime.strptime(card['added'], '%Y-%m-%d')
+        if 'image' not in card:
+            continue
+        name = card['image']
+        require(re.fullmatch(r'[A-Za-z0-9_-]+[.](png|jpg|jpeg|gif|webp)', name), 'image filename')
+        path = root / 'media' / name
+        require(path.resolve().parent == root.resolve() / 'media' and path.stat().st_size <= 8_388_608,
+                'image location or size')
+        data = path.read_bytes()
+        fmt = path.suffix[1:].replace('jpg', 'jpeg')
+        signatures = {'png': b'\x89PNG\r\n\x1a\n', 'jpeg': b'\xff\xd8\xff',
+                      'gif': (b'GIF87a', b'GIF89a'), 'webp': b'RIFF'}
+        require(data.startswith(signatures[fmt]) and (fmt != 'webp' or data[8:12] == b'WEBP'), 'image type')
+        url = urlsplit(card['source'])
+        require(url.scheme == 'https' and url.hostname and url.username is None, 'image source')
+        card['image'] = f'data:image/{fmt};base64,' + base64.b64encode(data).decode('ascii')
+    return cards
+
+
 def build(root=ROOT):
-    descriptions = root / 'projects.json'
-    summaries = json.loads(descriptions.read_text(encoding='utf8')) if descriptions.exists() else {}
-    require(isinstance(summaries, dict) and all(isinstance(v, str) and v.strip()
-            for v in summaries.values()), 'project descriptions')
+    cards = load_projects(root)
     records = {}
     for path in sorted((root / 'reviews').rglob('*.json')):
         try:
@@ -119,7 +148,8 @@ def build(root=ROOT):
     for r in rows:
         project = r['project']
         key = project['repository'].lower()
-        project['overview'] = summaries.setdefault(key, project['description'])
+        card = cards.setdefault(key, dict(repository=project['repository'], description=project['description']))
+        project['overview'] = card['description']
         if r['previous_id']:
             prev = records.get(r['previous_id'])
             require(prev and prev['project']['repository'] == r['project']['repository']
@@ -130,14 +160,15 @@ def build(root=ROOT):
     data = json.dumps(rows, ensure_ascii=False, allow_nan=False).replace('<', r'\u003c')
     solutions = json.dumps(load_solutions(root), ensure_ascii=False).replace('<', r'\u003c')
     labels = json.loads((ROOT / 'portal/en.json').read_text(encoding='utf8'))
-    payloads = {'records': data, 'solutions': solutions,
+    payloads = {'projects': json.dumps(cards, ensure_ascii=False).replace('<', r'\u003c'),
+                'records': data, 'solutions': solutions,
                 'labels': json.dumps(labels, ensure_ascii=False).replace('<', r'\u003c')}
 
     def render(match):
         key = match[1]
         return escape(labels[key[3:]]) if key.startswith('ui.') else payloads[key]
 
-    html = re.sub(r'{{(records|solutions|labels|ui\.\w+)}}', render, html)
+    html = re.sub(r'{{(records|projects|solutions|labels|ui\.\w+)}}', render, html)
     out = root / 'site/index.html'
     out.parent.mkdir(exist_ok=True)
     out.write_text(html, encoding='utf8')

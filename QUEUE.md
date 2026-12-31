@@ -4,13 +4,15 @@ New links enter the queue. Work starts only on an explicit request.
 
 ## Pending
 
-No pending tasks.
+- 2026-12-30 · [WinRust](https://github.com/HuhDept/WinRust) — security review pending explicit request. No version or platform specified.
 
 ## Deferred
 
 - [Smooth](https://github.com/fursonek/smooth) — queued only. Wait for an explicit request to start.
 
 ## Completed
+
+- 2026-12-31 · Leech v0.1.11 macOS universal · [Report](site/index.html#review/108a9810-2f47-443e-b599-8f9fc5742baf)
 
 - 2026-12-29 · [21st.dev](https://21st.dev/) — interface design use cases. [Solution card](site/index.html#solution/21st-dev) · [Index](solutions.json). No security review requested.
 - 2026-12-29 · TailRemote v2.5.1 Windows x64 · [JSON](reviews/lewisorton/tailremote/20261229T165659Z-810df0e7-c8d5-4cfd-ab20-bba3ce5ce215.json) · [Report](site/index.html#review/810df0e7-c8d5-4cfd-ab20-bba3ce5ce215)

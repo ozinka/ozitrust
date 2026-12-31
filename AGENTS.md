@@ -10,7 +10,7 @@ At the start of work read [QUEUE.md](QUEUE.md), then [CONTEXT.md](CONTEXT.md). A
 
 For backlog or queue status requests, including Ukrainian equivalents, use [ozitrust-backlog](.agents/skills/ozitrust-backlog/SKILL.md). List unfinished tasks without starting them.
 
-A bare link to a repository, release, file, article, service, or other solution only adds a task to the queue. Record the date, name or domain, public URL without secrets, goal, and constraints. Check for duplicates and extend an existing entry for the same goal. Without an explicit instruction, do not research the site, download files, run checks, or publish a report. Briefly acknowledge the entry.
+A bare project link adds a task to the queue and a project card immediately. Retrieve the official description and, where available, a screenshot or GIF from the repository. The card has no security assessment until a review is requested and completed. Record the date, name or domain, public URL without secrets, goal, and constraints. Check for duplicates and extend an existing entry for the same goal. Without an explicit review request, limit research and downloads to the metadata and media needed for the card. Do not run security checks or publish a review. Briefly acknowledge the entry.
 
 Do only what the owner requests. A request to review X starts an audit of X. A request for the next task covers one task. A request to process the queue covers all active tasks in order. Resume paused and deferred tasks only on a direct request. Stay within the scope of specific questions.
 
